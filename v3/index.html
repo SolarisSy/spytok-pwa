@@ -277,11 +277,9 @@ svg{display:block}
 .gc .im img{width:100%;height:100%;object-fit:cover;display:block}
 .rk{position:absolute;left:0;top:0;min-width:36px;height:28px;padding:0 8px;border-radius:0 0 8px 0;background:#000000b8;font-size:14px;font-weight:700;display:grid;place-items:center}
 .rk.r1{background:var(--pink);height:34px;font-size:18px;min-width:46px}.rk.r2{background:#D9480F;height:31px;font-size:16px}.rk.r3{background:#A85D00;height:31px;font-size:16px}
-.mt{position:absolute;right:7px;top:7px;filter:drop-shadow(0 1px 2px #000a)}
-.mt svg{width:19px;height:19px}
-.gc .sc{position:absolute;left:0;right:0;bottom:0;padding:26px 9px 8px;background:linear-gradient(#0000,#000000c7);display:flex;align-items:baseline;gap:4px}
+.mt{position:absolute;right:7px;top:7px;width:19px;height:19px;filter:drop-shadow(0 1px 2px #000a)}
+.gc .sc{font-size:12px;font-weight:600;position:absolute;left:0;right:0;bottom:0;padding:26px 9px 8px;background:linear-gradient(#0000,#000000c7);display:flex;align-items:baseline;gap:4px}
 .gc .sc b{font-size:20px;font-weight:700;line-height:1}
-.gc .sc span{font-size:12px;font-weight:600}
 .gc .sc em{margin-left:auto;white-space:nowrap;font-style:normal;font-size:12px;font-weight:600}
 .gc .tx{padding:8px 9px 10px;display:grid;gap:3px}
 .gc h3{font-size:14px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-height:2.7em}
@@ -342,7 +340,8 @@ svg{display:block}
 .g3 img{width:100%;height:100%;object-fit:cover;display:block}
 .g3 span{position:absolute;left:6px;bottom:5px;display:flex;align-items:center;gap:3px;font-size:13px;font-weight:600;text-shadow:0 1px 3px #000}
 .g3 span svg{width:12px;height:12px}
-.g3 .mt svg{width:16px;height:16px}
+.g3 .mt{width:16px;height:16px}
+.grid2+.grid2{margin-top:8px}.grid3+.grid3{margin-top:1.5px}.lz{height:1px}
 .pane{padding:2px 16px 28px}
 .kv{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid #1d1d1d;font-size:14px}
 .kv span{flex:none;width:92px;color:var(--t3)}
@@ -483,13 +482,24 @@ const mine=id=>S.mine[id]||[];
 const nCom=a=>a.comments_seed.length+mine(a.ad_id).length;
 const fixS=s=>esc(s).replace(/(\d[\d.]*) fanpage\(s\)/g,(_,n)=>n+(n==='1'?' fanpage':' fanpages'));
 
+/* listas longas: lotes entram ao rolar e saem do DOM quando ficam longe, guardando a altura */
+function lazy(root,host,items,render,cls,n=40){
+if(root._lz)root._lz.stop();
+const B=[],end=document.createElement('div');end.className='lz';host.append(end);let ice=null;
+const fill=b=>{if(b.on)return;b.el.innerHTML=items.slice(b.a,b.a+n).map(render).join('');b.el.style.height='';b.on=true};
+const drop=b=>{if(!b.on)return;b.el.style.height=b.el.offsetHeight+'px';b.el.textContent='';b.on=false};
+const ob=new IntersectionObserver(es=>{if(!ice)es.forEach(e=>{if(e.target===end)e.isIntersecting&&add();else e.isIntersecting?fill(e.target._b):drop(e.target._b)})},{root,rootMargin:'700px 0px'});
+function add(){const a=B.length*n;if(a>=items.length)return;const el=document.createElement('div'),b={el,a,on:false};el.className='bt '+cls;el._b=b;B.push(b);fill(b);end.before(el);ob.observe(el);
+ob.unobserve(end);if(a+n<items.length)ob.observe(end);else end.remove()}
+add();
+return root._lz={stop(){ob.disconnect()},freeze(){if(!ice){ice=B.filter(b=>b.on);ice.forEach(drop)}},thaw(){if(ice){const l=ice;ice=null;l.forEach(fill);[...B.map(b=>b.el),end].forEach(x=>{if(x.isConnected){ob.unobserve(x);ob.observe(x)}})}}}}
+
 const V={view:'feed',niche:'all',lib:'all',q:'',cur:0,list:ADS,split:null,p:0,sound:false,prof:null,ptab:'ads',atab:'liked',back:'feed'};
 
 /* ---------- feed ---------- */
 function slideHTML(a){
-const c=crBy[a.creator_id],m=media(a),[pr,no]=price(a),id=a.ad_id;
-return `<article class="slide" data-ad="${id}" data-niche="${a.niche}" data-scale="${a.scale_ads}" aria-label="${esc(a.page_name)}">
-<div class="stage" data-tap><div class="track${m.length>1?' hs':''}">${m.map((x,i)=>`<div class="slot" data-i="${i}"><img class="po" src="${i?'':a.poster_data_uri}" alt="" ${i?'hidden':''}></div>`).join('')}</div>
+const c=crBy[a.creator_id],m=media(a),[pr,no]=price(a);
+return `<div class="stage" data-tap><div class="track${m.length>1?' hs':''}">${m.map((x,i)=>`<div class="slot" data-i="${i}"><img class="po" src="${i?'':a.poster_data_uri}" alt="" ${i?'hidden':''}></div>`).join('')}</div>
 <div class="load"><i></i><i></i></div><div class="pp">${IC.play}</div></div>
 <div class="shade fade"></div>
 <div class="ui fade">
@@ -510,29 +520,34 @@ ${m.length>1?`<div class="count num">1/${m.length}</div>`:''}
 <button class="disc" data-do="sound" aria-label="Ativar ou desativar som"><span class="d">${av(c)}</span><span class="m"></span></button>
 </div>
 ${m.length>1?`<div class="dots">${m.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:a.media_type==='video'?'<div class="bar"><i></i><i></i></div>':''}
-</div></article>`}
+</div>`}
+/* cada anúncio é um <article> vazio; só cur-2..cur+2 têm conteúdo */
+const shell=a=>`<article class="slide" data-ad="${a.ad_id}" data-niche="${a.niche}" data-scale="${a.scale_ads}"></article>`,WIN=2,live=new Set();
+function park(v){if(!v.paused)v.pause();v._k=null;v.classList.remove('ok','fit');v.removeAttribute('src');v.load();pool.append(v)}
+function win(c,w=WIN){
+[...live].forEach(i=>{if(Math.abs(i-c)>w){const s=sl(i);if(s){$$('video',s).forEach(park);clearTimeout(s._t);s.textContent='';s.classList.remove('paused','busy');s._k=0}live.delete(i)}});
+for(const i of [c,c+1,c-1,c+2,c-2]){const a=V.list[i];if(!a||live.has(i)||Math.abs(i-c)>w)continue;const s=sl(i);s.innerHTML=slideHTML(a);s.setAttribute('aria-label',a.page_name);live.add(i);syncSlide(i);hydrate(i)}}
 
 let io;
 const sl=i=>slides.children[i],adOf=el=>adBy[el.closest('[data-ad]').dataset.ad],curAd=()=>V.list[V.cur];
 function buildFeed(n,id){
 release();V.niche=n;V.list=ADS.filter(a=>inN(n,a));V.cur=Math.max(0,V.list.findIndex(a=>a.ad_id===id));
 if(io)io.disconnect();
-slides.innerHTML=V.list.map(slideHTML).join('');
+live.clear();slides.innerHTML=V.list.map(shell).join('');
 tabs($('#ntabs'),V.niche,'fn');
-V.list.forEach((a,i)=>syncSlide(i));
 slides.scrollTop=V.cur*slides.clientHeight;
 io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=.6){const i=[...slides.children].indexOf(e.target);if(i!==V.cur)activate(i)}})},{root:slides,threshold:[.6]});
 [...slides.children].forEach(s=>io.observe(s));
 activate(V.cur)}
-function syncSlide(i){const s=sl(i),a=V.list[i];if(!s)return;
+function syncSlide(i){const s=sl(i),a=V.list[i];if(!s||!live.has(i))return;
 const l=$('.like',s),on=!!S.liked[a.ad_id];l.classList.toggle('on',on);l.setAttribute('aria-pressed',on);$('span',l).textContent=kf(a.likes_base+(on?1:0));
 $('.cc',s).textContent=nCom(a);
 const v=$('.save',s),sv=!!S.saved[a.ad_id];v.classList.toggle('on',sv);v.setAttribute('aria-pressed',sv);$('span',v).textContent=sv?'Salvo':'Salvar';
 const f=$('.plus',s),fo=!!S.follow[a.creator_id];f.classList.toggle('on',fo);f.setAttribute('aria-pressed',fo);$('i',f).innerHTML=fo?IC.check:IC.plus;
 $('.disc .m',s).innerHTML=V.sound?IC.vol:IC.mute}
-const syncAll=()=>V.list.forEach((a,i)=>syncSlide(i));
+const syncAll=()=>live.forEach(syncSlide);
 
-function ci(i){const t=$('.track',sl(i));return t.clientWidth?Math.round(t.scrollLeft/t.clientWidth):0}
+function ci(i){const t=$('.track',sl(i));return t&&t.clientWidth?Math.round(t.scrollLeft/t.clientWidth):0}
 const slotOf=(i,k)=>sl(i)&&$$('.slot',sl(i))[k===undefined?ci(i):k];
 function fit(el,w,h){if(w&&h)el.classList.toggle('fit',w/h>.66)}
 function hydrate(i){const s=sl(i);if(!s)return;const a=V.list[i];media(a).forEach((m,k)=>{const sl0=slotOf(i,k);if(!m.image_url||$('.full',sl0))return;
@@ -546,14 +561,14 @@ let near;
 function assign(all){
 const ck=V.list[V.cur].ad_id+':'+ci(V.cur);vids.forEach(v=>{if(v._k&&v._k!==ck&&!v.paused)v.pause()});
 clearTimeout(near);if(!all)near=setTimeout(()=>assign(true),350);
-const want=[];[[V.cur,'auto'],[V.cur+1,'auto'],[V.cur-1,'metadata']].forEach(([i,pre])=>{const a=V.list[i];if(!a)return;const k=ci(i),m=media(a)[k];const key=a.ad_id+':'+k;if(m&&m.video_url&&(all||i===V.cur||vids.some(v=>v._k===key)))want.push({i,k,pre,url:m.video_url,key})});
+const want=[];[[V.cur,'auto'],[V.cur+1,'auto'],[V.cur-1,'metadata']].forEach(([i,pre])=>{const a=V.list[i];if(!a||!live.has(i))return;const k=ci(i),m=media(a)[k];const key=a.ad_id+':'+k;if(m&&m.video_url&&(all||i===V.cur||vids.some(v=>v._k===key)))want.push({i,k,pre,url:m.video_url,key})});
 const free=vids.filter(v=>!want.some(w=>w.key===v._k));
 want.forEach(w=>{let v=vids.find(v=>v._k===w.key);if(!v){v=free.shift();if(!v.paused)v.pause();v.classList.remove('ok','fit');v._k=w.key;v._i=w.i;v.preload=w.pre;v.muted=!V.sound;slotOf(w.i,w.k).append(v);v.src=w.url;v.load()}v._i=w.i;w.v=v});
 if(all)free.forEach(v=>{if(v._k){v._k=null;v.classList.remove('ok');v.removeAttribute('src');v.load();pool.append(v)}});
 V.vid=(want.find(w=>w.i===V.cur)||{}).v||null}
 function activate(i){
 const o=sl(V.cur);if(o)o.classList.remove('paused','busy');
-V.cur=i;V.user=false;[i,i+1,i-1,i+2].forEach(hydrate);assign();if(V.vid&&V.vid.currentTime>0&&V.fresh!==V.vid._k)try{V.vid.currentTime=0}catch(e){}
+V.cur=i;V.user=false;win(i);assign();if(V.vid&&V.vid.currentTime>0&&V.fresh!==V.vid._k)try{V.vid.currentTime=0}catch(e){}
 V.fresh=V.vid&&V.vid._k;play();$('#hint').hidden=V.sound||!V.vid||V.hinted||!!$('.gone',sl(i));mini()}
 function play(){const v=V.vid;if(!v||V.view!=='feed'||V.user||document.hidden)return;
 v.muted=!V.sound;busy();const p=v.play();if(p)p.catch(e=>{if(e.name!=='NotAllowedError'||v!==V.vid)return;
@@ -619,7 +634,7 @@ addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventList
 /* deslizar no mini-player troca o anúncio sem fechar a gaveta */
 (()=>{const m=$('#mini');let y=null;m.addEventListener('pointerdown',e=>{y=e.clientY});m.addEventListener('pointerup',e=>{if(y===null)return;const d=e.clientY-y;y=null;if(Math.abs(d)>36){m._sw=Date.now();step(d<0?1:-1)}});m.addEventListener('pointercancel',()=>{y=null})})();
 
-const ctaPt={'Learn more':'Saiba mais','Shop now':'Comprar agora','See details':'Ver detalhes','Sign up':'Cadastre-se','Watch more':'Assistir mais','Download':'Baixar','Get offer':'Obter oferta','Order now':'Pedir agora','Visit Instagram profile':'Visitar perfil do Instagram'};
+const ctaPt={'Learn more':'Saiba mais','Shop now':'Comprar agora','See details':'Ver detalhes','Sign up':'Cadastre-se','Watch more':'Assistir mais','Download':'Baixar','Get offer':'Obter oferta','Order now':'Pedir agora','Apply now':'Inscreva-se','Install now':'Instalar','Visit Instagram profile':'Visitar perfil do Instagram'};
 function renderSplit(){const a=curAd(),f=V.split==='funil';
 split.dataset.ad=a.ad_id;
 split.innerHTML=`<div class="sh"><div class="seg" role="tablist"><button role="tab" data-do="stab" data-v="funil" aria-selected="${f}">Funil</button><button role="tab" data-do="stab" data-v="com" aria-selected="${!f}">Comentários <span class="num">${nCom(a)}</span></button></div><button class="x" data-do="unsplit" aria-label="Fechar">${IC.x}</button></div>${f?funil(a):coments(a)}`;
@@ -654,11 +669,11 @@ function post(){const i=$('#ci'),t=i.value.trim(),a=curAd();if(!t)return;(S.mine
 if(window.visualViewport){const vv=()=>{const k=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop),c=$('.cps');if(c){c.style.transform='';const open=k>80;split.style.paddingBottom=open?k+'px':'';}};visualViewport.addEventListener('resize',vv);visualViewport.addEventListener('scroll',vv)}
 
 /* ---------- gavetas de escolha ---------- */
-function openPick(t,h){pick.innerHTML=`<div class="sh"><h2>${t}</h2><button class="x" data-do="closepick" aria-label="Fechar">${IC.x}</button></div><div class="sb scroll">${h}</div>`;pick.style.transform='';pick.classList.add('anim','on');$('#scrim').classList.add('on')}
-function closePick(){pick.classList.add('anim');pick.classList.remove('on');pick.style.transform='';$('#scrim').classList.remove('on')}
+let pt;function openPick(t,h){clearTimeout(pt);const o=$('.sb',pick);if(o&&o._lz)o._lz.stop();pick.innerHTML=`<div class="sh"><h2>${t}</h2><button class="x" data-do="closepick" aria-label="Fechar">${IC.x}</button></div><div class="sb scroll">${h}</div>`;pick.style.transform='';pick.classList.add('anim','on');$('#scrim').classList.add('on')}
+function closePick(){pick.classList.add('anim');pick.classList.remove('on');pick.style.transform='';$('#scrim').classList.remove('on');clearTimeout(pt);pt=setTimeout(()=>{const o=$('.sb',pick);if(o&&o._lz)o._lz.stop();pick.textContent=''},400)}
 const nowN=()=>V.view==='lib'?V.lib:V.niche;
 function niches(){openPick('Escolher nicho','<div class="nr nh"><b>Nicho</b><span>Maior escala</span><span>Anúncios</span><i></i></div>'+NI.map(n=>`<button class="nr" data-do="pickn" data-v="${n.id}"><b>${esc(n.label)}</b><span class="num">${nf(n.top)}</span><span class="num">${n.count}</span><i>${nowN()===n.id?IC.check:''}</i></button>`).join(''))}
-function switcher(){openPick(`Perfis Meta (${CR.length})`,CR.map(c=>`<button class="pr3" data-do="goprof" data-c="${c.creator_id}">${av(c)}<div><b>${esc(c.page_name)}</b><small>${esc(c.handle)} · ${esc(nl(c.niche))}</small></div><span class="q num">${nf(c.total_active_ads)}<small>ads ativos</small></span></button>`).join(''))}
+function switcher(){openPick(`Perfis Meta (${CR.length})`,'');const b=$('.sb',pick);lazy(b,b,CR,c=>`<button class="pr3" data-do="goprof" data-c="${c.creator_id}">${av(c)}<div><b>${esc(c.page_name)}</b><small>${esc(c.handle)} · ${esc(nl(c.niche))}</small></div><span class="q num">${nf(c.total_active_ads)}<small>ads ativos</small></span></button>`,'')}
 function shareSheet(){const a=curAd();openPick('Enviar anúncio',`<button class="lk" style="width:100%;text-align:left" data-do="copy" data-v="${safe(a.meta_ad_url)}">${IC.copy}<span><b>Copiar link do anúncio</b><small>Meta Ad Library, ID ${esc(a.ad_id)}</small></span></button><button class="lk" style="width:100%;text-align:left" data-do="copy" data-v="${safe(a.destination_url)}">${IC.copy}<span><b>Copiar link da oferta</b><small>${esc(host(a.destination_url))}</small></span></button><a class="lk" href="${safe(a.meta_ad_url)}" ${ext}>${IC.meta}<span><b>Abrir na Meta Ad Library</b><small>${esc(a.page_name)}</small></span></a>`)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1900)}
 function copy(s){const old=()=>{const t=document.createElement('textarea');t.value=s;t.style.cssText='position:fixed;left:0;top:0;opacity:0;font-size:16px;user-select:text;-webkit-user-select:text';app.append(t);t.focus();t.setSelectionRange(0,s.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();toast(ok?'Copiado':'Não foi possível copiar neste navegador')};
@@ -667,29 +682,31 @@ try{navigator.clipboard.writeText(s).then(()=>toast('Copiado'),old)}catch(e){old
 /* ---------- biblioteca ---------- */
 function tabs(el,cur,act){el.innerHTML=NI.map(n=>`<button class="tab" role="tab" data-do="${act}" data-v="${n.id}" aria-selected="${n.id===cur}">${esc(n.label)}</button>`).join('');center(el)}
 function center(el){const t=$('[aria-selected=true]',el);if(t&&el.clientWidth)el.scrollLeft=t.offsetLeft-el.clientWidth/2+t.offsetWidth/2}
-const mIc=a=>a.media_type==='video'?IC.play:a.media_type==='carousel'?IC.multi:IC.img;
+const mCss=document.createElement('style');mCss.textContent=[['video','play'],['carousel','multi'],['image','img']].map(([k,i])=>`.mt.${k}{background:url("data:image/svg+xml,${encodeURIComponent(IC[i].replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"').replace(/currentColor/g,'#fff'))}") center/contain no-repeat}`).join('');document.head.append(mCss);
 const hay=a=>a._h||(a._h=norm([a.page_name,a.handle,a.hook_headline,a.copy_text,a.niche_label,a.checkout_label,a.price_label,a.destination_url,crBy[a.creator_id].page_name,crBy[a.creator_id].domain,crBy[a.creator_id].stack_summary].join(' ')));
 function libList(){const q=norm(V.q.trim()).split(/\s+/).filter(Boolean);return ADS.filter(a=>inN(V.lib,a)).map((a,i)=>[a,i+1]).filter(([a])=>q.every(w=>hay(a).includes(w)))}
-function gcard([a,r]){const [p,no]=price(a);return `<button class="gc" data-do="open" data-ad="${a.ad_id}" data-scale="${a.scale_ads}"><div class="im"><img src="${a.poster_data_uri}" alt="" loading="lazy"><span class="rk num r${r}">#${r}</span><span class="mt">${mIc(a)}</span><div class="sc num"><b>${nf(a.scale_ads)}</b><span>ads</span><em>${a.days_on}d ON</em></div></div><div class="tx"><h3>${esc(a.hook_headline||a.page_name)}</h3><div class="pr ${no}">${esc(p)}</div><div class="by">${av(crBy[a.creator_id])}<span>${esc(a.handle)}</span></div></div></button>`}
+function gcard([a,r]){const [p,no]=price(a);return `<button class="gc" data-do="open" data-ad="${a.ad_id}" data-scale="${a.scale_ads}"><div class="im"><img src="${a.poster_data_uri}" alt="" loading="lazy"><span class="rk num r${r}">#${r}</span><i class="mt ${a.media_type}"></i><div class="sc num"><b>${nf(a.scale_ads)}</b>ads<em>${a.days_on}d ON</em></div></div><div class="tx"><h3>${esc(a.hook_headline||a.page_name)}</h3><div class="pr ${no}">${esc(p)}</div><div class="by">${av(crBy[a.creator_id])}<span>${esc(a.handle)}</span></div></div></button>`}
 function lrow([a,r]){const [p,no]=price(a);return `<button class="row" data-do="open" data-ad="${a.ad_id}" data-scale="${a.scale_ads}"><span class="r rk0 num r${r}">#${r}</span><span class="im"><img src="${a.poster_data_uri}" alt="" loading="lazy"></span><span class="m"><h3>${esc(a.hook_headline||a.page_name)}</h3><small>${esc(a.handle)} · ${esc(nl(a.niche))}</small><span class="pr ${no}">${esc(p)}</span></span><span class="z num"><b>${nf(a.scale_ads)}</b><small>ads ativos</small><small>${a.days_on} dias ON</small></span></button>`}
 function renderLib(top=true){const l=libList(),g=S.mode==='grid';tabs($('#ltabs'),V.lib,'ln');
 $('#lcount').textContent=`${plural(l.length,'anúncio','anúncios')} de ${plural(new Set(l.map(x=>x[0].creator_id)).size,'perfil','perfis')}`;
 $$('.tg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.mode));$('#qx').hidden=!V.q;
-$('#lbody').innerHTML=l.length?`<div class="${g?'grid2':'grid1'}">${l.map(g?gcard:lrow).join('')}</div>`:`<div class="empty">${IC.search}<b>Nenhum anúncio encontrado</b>Tente outra palavra${V.lib==='all'?'':' ou procure em todos os nichos'}.<br><button class="btn" data-do="resetq">Limpar busca</button></div>`;
-if(top)$('#lbody').scrollTop=0}
+V.libOn=true;const lb=$('#lbody');if(lb._lz)lb._lz.stop();lb._lz=null;lb.innerHTML=l.length?'':`<div class="empty">${IC.search}<b>Nenhum anúncio encontrado</b>Tente outra palavra${V.lib==='all'?'':' ou procure em todos os nichos'}.<br><button class="btn" data-do="resetq">Limpar busca</button></div>`;
+if(l.length)lazy(lb,lb,l,g?gcard:lrow,g?'grid2':'grid1');
+if(top)lb.scrollTop=0}
 let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{V.q=e.target.value;renderLib()},90)});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 
 /* ---------- curtidos ---------- */
 const byT=o=>Object.keys(o).sort((a,b)=>o[b]-o[a]);
-const tile=a=>`<button class="g3" data-do="open" data-ad="${a.ad_id}" aria-label="${esc(a.hook_headline||a.page_name)}"><img src="${a.poster_data_uri}" alt="" loading="lazy">${a.media_type==='video'?'':`<i class="mt">${mIc(a)}</i>`}<span class="num">${a.media_type==='video'?IC.play:''}${a.days_on} dias ON</span></button>`;
+const tile=a=>`<button class="g3" data-do="open" data-ad="${a.ad_id}" aria-label="${esc(a.hook_headline||a.page_name)}"><img src="${a.poster_data_uri}" alt="" loading="lazy">${a.media_type==='video'?'':`<i class="mt ${a.media_type}"></i>`}<span class="num">${a.media_type==='video'?IC.play:''}${a.days_on} dias ON</span></button>`;
 function renderAct(){const t=[['liked','Curtidos'],['saved','Salvos'],['follow','Seguindo']];
 $('#atabs').innerHTML=t.map(([k,l])=>`<button role="tab" data-do="atab" data-v="${k}" aria-selected="${V.atab===k}">${l} <span class="num">${Object.keys(S[k]).length}</span></button>`).join('');
 const ids=byT(S[V.atab]);let h;
 if(V.atab==='follow'){const cs=ids.map(i=>crBy[i]).filter(Boolean);h=cs.length?`<div class="pane">${cs.map(c=>`<button class="pr3" data-do="goprof" data-c="${c.creator_id}">${av(c)}<div><b>${esc(c.page_name)}</b><small>${esc(c.handle)}</small></div><span class="q num">${nf(c.total_active_ads)}<small>ads ativos</small></span></button>`).join('')}</div>`:''}
-else{const as=ids.map(i=>adBy[i]).filter(Boolean);h=as.length?`<div class="grid3">${as.map(tile).join('')}</div>`:''}
+else{const as=ids.map(i=>adBy[i]).filter(Boolean);h=as.length?'<div class="ls"></div>':'';V.actL=as}
 const e={liked:['heartline','Nada curtido ainda','Toque duas vezes em um anúncio para curtir.'],saved:['save','Nada salvo ainda','Use o marcador ao lado do vídeo para guardar uma oferta.'],follow:['person','Você não segue nenhum perfil','Toque no + do avatar para acompanhar uma fanpage.']}[V.atab];
-$('#abody').innerHTML=(h||`<div class="empty">${IC[e[0]]}<b>${e[1]}</b>${e[2]}</div>`)+(persistent?'':'<p class="note" style="padding:0 16px 20px;text-align:center">Neste link, curtidas, salvos e comentários somem ao recarregar a página.</p>')}
+$('#abody').innerHTML=(h||`<div class="empty">${IC[e[0]]}<b>${e[1]}</b>${e[2]}</div>`)+(persistent?'':'<p class="note" style="padding:0 16px 20px;text-align:center">Neste link, curtidas, salvos e comentários somem ao recarregar a página.</p>');
+const ab=$('#abody');if(ab._lz)ab._lz.stop();ab._lz=null;const ls=$('.ls',ab);if(ls)lazy(ab,ls,V.actL,tile,'grid3',42)}
 
 /* ---------- perfil ---------- */
 function renderProf(){const c=crBy[V.prof],as=ADS.filter(a=>a.creator_id===c.creator_id),fo=!!S.follow[c.creator_id];
@@ -713,12 +730,12 @@ function profile(id,back){V.prof=id;V.ptab='ads';if(back)V.back=back;renderProf(
 /* ---------- navegação ---------- */
 function show(v){closeSplit(false);closePick();V.view=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id===v));
 $$('#nav [data-nav]').forEach(b=>b.dataset.nav===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-if(v==='feed'){center($('#ntabs'));play()}else vids.forEach(x=>{if(!x.paused)x.pause()});
-if(v==='lib')center($('#ltabs'));if(v==='act')renderAct()}
+if(v==='feed'){center($('#ntabs'));win(V.cur);assign();play()}else{clearTimeout(near);vids.forEach(x=>{if(!x.paused)x.pause()});win(V.cur,0)}
+const lz=$('#lbody')._lz;if(v==='lib'){if(!V.libOn)renderLib();else if(lz)lz.thaw();center($('#ltabs'))}else if(lz)lz.freeze();if(v==='act')renderAct()}
 function openAd(id,n){const a=adBy[id];n=n&&inN(n,a)?n:inN(V.niche,a)?V.niche:'all';buildFeed(n,id);show('feed')}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const v=b.dataset.nav;
 if(v==='prof')return profile(curAd().creator_id,V.view==='prof'?null:V.view);
-if(v==='feed'&&V.view==='feed'){slides.scrollTo({top:0,behavior:'smooth'});return}
+if(v==='feed'&&V.view==='feed'){if(V.cur<=WIN)slides.scrollTo({top:0,behavior:'smooth'});else{slides.scrollTop=0;activate(0)}return}
 if(v==='lib'&&V.view==='lib')$('#lbody').scrollTo({top:0,behavior:'smooth'});show(v)});
 
 const act={
@@ -745,7 +762,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b){if(
 document.addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName))return;
 if(e.key==='Escape'){if(pick.classList.contains('on'))closePick();else closeSplit()}
 if(V.view==='feed'&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const d=e.key==='ArrowDown'?1:-1;if(V.split)step(d);else slides.scrollBy({top:d*slides.clientHeight,behavior:'smooth'})}});
-buildFeed('all');renderLib();show('feed');
+let lw=app.clientWidth;new ResizeObserver(()=>{if(app.clientWidth!==lw){lw=app.clientWidth;if(V.libOn){if(V.view==='lib')renderLib();else V.libOn=false}}}).observe(app);
+buildFeed('all');show('feed');
 
 </script>
 <script id="spytok-pwa">
