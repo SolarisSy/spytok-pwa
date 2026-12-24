@@ -60,7 +60,7 @@ ul,ol{list-style:none}
 #pill{position:absolute;z-index:5;top:calc(54px + var(--sat));left:12px;height:36px;padding:0 14px 0 10px;border-radius:18px;background:rgba(255,255,255,.94);color:#000;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;transition:opacity .25s}
 
 /* feed */
-#feed{position:absolute;inset:0;overflow-y:scroll;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#feed{position:absolute;inset:0;overflow-y:scroll;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;overflow-anchor:none}
 .slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000;contain:layout paint}
 .media{position:absolute;inset:0;transform-origin:50% 0;transition:transform .32s var(--ease)}
 .cell{position:relative;width:100%;height:100%;overflow:hidden;background:#000}
@@ -280,7 +280,11 @@ input::-webkit-search-cancel-button{display:none}
 .ci .send:disabled{background:transparent;color:rgba(255,255,255,.35)}
 .ci .send svg{width:20px;height:20px}
 .kbd .ci{padding-bottom:8px}
-#sm .mn{padding-bottom:calc(10px + var(--sab))}
+#sm .mn{padding-bottom:calc(10px + var(--sab));min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.mn .pq{display:block;min-height:0;padding:7px 16px;font-size:15px;line-height:21px;font-weight:400;color:var(--t2)}
+.mn .pq b{display:block;color:#fff;font-weight:700}
+.slide.entra .media{animation:entra .26s var(--ease)} /* só a mídia: mover a página faria o encaixe ir atrás dela */
+@keyframes entra{from{transform:translateY(100%)}}
 .mn>*{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 16px;font-size:16px;font-weight:600;text-align:left}
 .mn svg{flex:none;width:24px;height:24px}
 .mn .vl span{flex:1}
@@ -381,8 +385,9 @@ input::-webkit-search-cancel-button{display:none}
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const DB=JSON.parse($('#data').textContent),ADS=DB.ads,CR=DB.creators;
 const AD=new Map(ADS.map(a=>[a.ad_id,a])),CRE=new Map(CR.map(c=>[c.creator_id,c]));
-const NI=(l=>l.concat(DB.niches.filter(n=>!l.some(x=>x[0]===n.id)).map(n=>[n.id,n.label])))([['todos','Todos'],['hot','Hot'],['ed','ED · Nutra'],['renda_extra','Renda Extra'],['nutra','Nutra'],['dtc','DTC'],['infoprodutos','Info'],['apps_saas','Apps/SaaS']]);
-const NOME=Object.fromEntries(DB.niches.map(n=>[n.id,n.label]));NOME.todos='Todos';
+const NI=(l=>l.concat(DB.niches.filter(n=>!l.some(x=>x[0]===n.id)).map(n=>[n.id,n.label])))([['todos','Recomendados'],['hot','Hot'],['ed','ED · Nutra'],['renda_extra','Renda Extra'],['nutra','Nutra'],['dtc','DTC'],['infoprodutos','Info'],['apps_saas','Apps/SaaS']]);
+const NOME=Object.fromEntries(DB.niches.map(n=>[n.id,n.label]));NOME.todos='Todos'; /* na Biblioteca; no feed a mesma aba é Recomendados */
+const noFeedNome=n=>n==='todos'?'Recomendados':NOME[n];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nf=n=>Number(n).toLocaleString('pt-BR');
 const kf=n=>n<1e6?nf(n):(n/1e6).toFixed(1).replace('.',',')+' mi';
@@ -416,6 +421,7 @@ const I={heart:sv(`<path d="${HP}"/>`),hearto:sv(`<path d="${HP}"/>`,ln),
  link:sv('<path d="M10 14a4.500 4.500 0 0 0 6.400 0l3.200-3.200a4.500 4.500 0 0 0-6.400-6.400L12 5.600M14 10a4.500 4.500 0 0 0-6.400 0l-3.200 3.200a4.500 4.500 0 0 0 6.400 6.400l1.200-1.200"/>',ln),
  bag:sv('<path d="M5 8h14l1 12.500H4zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/>',ln),send:sv('<path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"/>',ln.replace('"2"','"2.6"')),
  limpo:sv('<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="2.6"/>',ln),vel:sv('<path d="M4.600 17.500a9 9 0 1 1 14.800 0M12 13.500l4-4.500"/><circle cx="12" cy="13.500" r="1.200"/>',ln),copia:sv('<rect x="8.500" y="8.500" width="12" height="12" rx="2.500"/><path d="M15.500 5.500v0A2 2 0 0 0 13.500 3.500h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/>',ln),
+ nao:sv('<path d="M12 20.300S3.800 15.300 3.800 9.300A4.500 4.500 0 0 1 12 6.600a4.500 4.500 0 0 1 8.200 2.700c0 6-8.200 11-8.200 11zM4 3.500l16 17"/>',ln),info:sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.1"/>',ln.replace('"2"','"2.2"')),zera:sv('<path d="M4 5v5h5M4.600 14.500A8 8 0 1 0 6 6.500L4 10"/>',ln),
  mega:sv('<path d="M4 10v4.500h3.500L17 19.500v-14L7.500 10zM8 15l1.500 5M20 10.500v4"/>',ln)};
 
 /* memória: link compartilhado roda em sandbox e o acesso ao armazenamento lança erro */
@@ -424,9 +430,13 @@ const store=(()=>{const K='spytok-tt-v1';let mem=null,ok=false;
  return{get ok(){return ok},
   load(){try{const r=localStorage.getItem(K);return r?JSON.parse(r):mem}catch(e){return mem}},
   save(v){mem=v;try{localStorage.setItem(K,JSON.stringify(v))}catch(e){ok=false}}}})();
-const S={like:{},save:{},follow:{},cl:{},com:{},pref:{}};
+const S={like:{},save:{},follow:{},cl:{},com:{},pref:{},seen:{},aff:{},notint:{}};
 {const v=store.load();if(v&&typeof v==='object')for(const k in S)if(v[k]&&typeof v[k]==='object')S[k]=v[k]}
-const gravar=()=>store.save(S);
+for(const g of['niche','creator','media','traits']){const o=S.aff[g];S.aff[g]=o&&typeof o==='object'?o:{}}
+{const e=Object.entries(S.seen);if(e.length>5000)S.seen=Object.fromEntries(e.sort((x,y)=>y[1]-x[1]).slice(0,4000))}
+let gT=0;const gravar=()=>{clearTimeout(gT);gT=0;store.save(S)};
+/* cada anúncio visto muda a memória: grava quando a pessoa para de deslizar e, no mais tardar, ao sair do app */
+const gravarLogo=()=>{clearTimeout(gT);gT=setTimeout(gravar,600)},gravarSaida=()=>{if(gT)gravar()};
 
 const app=$('#app'),feed=$('#feed'),bar=$('#bar'),lsc=$('#lscroll'),lpag=$('#lpag');
 
@@ -458,7 +468,7 @@ if(VV){VV.addEventListener('resize',conferir);VV.addEventListener('scroll',confe
 setInterval(()=>{if(!document.hidden)syncViewport()},1500);
 syncViewport();
 
-let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1900)};
+let tt;const toast=(m,ms=1900)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms)};
 const avatar=c=>`<span class="av" style="background:${esc(c.avatar_color)}">${esc(c.avatar_initials)}${c.avatar_data_uri?`<img src="${esc(c.avatar_data_uri)}" alt="">`:''}</span>`;
 const doNicho=n=>n==='todos'?ADS:ADS.filter(a=>a.niche===n);
 const ranking=n=>doNicho(n).map((a,i)=>[a,i]).sort((x,y)=>y[0].scale_ads-x[0].scale_ads||y[0].days_on-x[0].days_on||x[1]-y[1]).map(x=>x[0]);
@@ -466,6 +476,94 @@ const ranking=n=>doNicho(n).map((a,i)=>[a,i]).sort((x,y)=>y[0].scale_ads-x[0].sc
 const misturar=l=>{const g=new Map;for(const a of l)(g.get(a.creator_id)||g.set(a.creator_id,[]).get(a.creator_id)).push(a);const o=[],f=[...g.values()];for(let k=0;o.length<l.length;k++)for(const x of f)if(x[k])o.push(x[k]);return o};
 const cont=a=>(S.com[a.ad_id]||[]).length+a.comments_seed.length;
 const curtidas=a=>a.likes_base+(S.like[a.ad_id]?1:0);
+
+/* ---------- Recomendados ----------
+   Aprende na hora, como o feed do TikTok: cada ação ajusta pesos por nicho, perfil, formato e características, os pesos
+   antigos perdem 4% a cada anúncio visto e só a parte da fila que ainda não foi montada muda de ordem.
+   Curtidas da fanpage não contam. */
+const ESQUECE=.96,ADIANTE=24,LONGE=7,SEGUIDOS=2,EXPLORA=4,RECENTES=15; /* LONGE 7 = 6 anúncios entre dois do mesmo perfil */
+const PESO={pula:[-1.8,-2.8,-.8],ve:[1.4,1.6,.7],conclui:[3,3.2,1.4],repete:[4.5,4.5,2],detalhe:[1.5,1.5,1.5],curte:[4,5,2],guarda:[5,6,2.5],alvo:[5.5,7,3],busca:[2,2,2],recusa:[-4.5,-10,-3]};
+const TRACO={telegram:'ofertas que levam ao Telegram',cloaker:'anúncios com sinal de cloaker',dco:'criativos dinâmicos',high_scale:'anúncios com 200 ou mais ativos',longevity:'anúncios com 60 dias ou mais no ar',br:'anúncios do Brasil',global:'anúncios de fora do Brasil',video:'vídeos',image:'imagens',carousel:'carrosséis'};
+/* _x: características, qualidade (q), nota do momento (s), marca usada ao montar a fila (m) */
+for(const a of ADS)a._x={t:[/telegram|\/\/t\.me\//i.test(a.checkout_label+' '+a.destination_url+' '+a.copy_text)&&'telegram',
+ !/^(Nada observado|Não observado|Não avaliado|Indeterminado|Destino não visto)$/.test(a.cloaker_badge||'Não avaliado')&&'cloaker',/DCO|DPA/.test(a.catalog_badge||'')&&'dco',
+ a.scale_ads>=200&&'high_scale',a.days_on>=60&&'longevity',(a.countries||[]).includes('BR')?'br':'global'].filter(Boolean),q:0,s:0,m:0,f:false};
+/* qualidade: escala no acervo e dentro do nicho, tempo no ar e vídeo */
+{const teto=Math.log1p(ADS.reduce((m,a)=>Math.max(m,a.scale_ads),1));
+ for(const n of DB.niches){const l=ranking(n.id);l.forEach((a,i)=>{a._x.q=.25*Math.log1p(a.scale_ads)/teto+.35*(1-i/l.length)+.2*Math.min(a.days_on,120)/120+.2*(a.media_type==='video')})}}
+/* espelho da memória para não reler tudo a cada passo: anúncio fora da fila (f), vistos por nicho e perfis já vistos */
+let VN={},VT=1,VC=new Set;
+const contar=a=>{VN[a.niche]=(VN[a.niche]||0)+1;VT++;VC.add(a.creator_id)},espelhar=()=>{VN={};VT=1;VC=new Set;for(const a of ADS){a._x.f=!!(S.seen[a.ad_id]||S.notint[a.ad_id]);if(S.seen[a.ad_id])contar(a)}};
+espelhar();const inedito=a=>!a._x.f;
+const soma=(g,k,v)=>{const n=(S.aff[g][k]||0)+v;if(Math.abs(n)<1e-4)delete S.aff[g][k];else S.aff[g][k]=Math.round(n*1e5)/1e5};
+function aprende(a,p,f=1){if(!a)return;const x=a._x;soma('niche',a.niche,p[0]*f);soma('creator',a.creator_id,p[1]*f);soma('media',a.media_type,p[2]*f);for(const t of x.t)soma('traits',t,p[2]*f)}
+const gosto=(a,n)=>{const x=a._x,T=S.aff.traits,c=S.aff.creator[a.creator_id];let t=S.aff.media[a.media_type]||0;for(const k of x.t)t+=T[k]||0;return n+(c?.25*Math.tanh(c/8):0)+(t?.2*Math.tanh(t/(x.t.length+1)/5):0)};
+/* ação que não se desfaz conta uma vez por anúncio em cada sessão */
+const feitas=new Set;
+function sinal(a,nome,p){if(!a||feitas.has(nome+a.ad_id))return;feitas.add(nome+a.ad_id);if(V&&V.a===a)V.quis=true;aprende(a,p);gravarLogo();refila()}
+const doPerfil=id=>AD.get(CRE.get(id).ad_ids[0]);
+let buscado='';
+function buscou(){const q=norm(L.q.trim());if(q.length<2||q===buscado)return;const l=achar('todos');if(!l.length||l.length>ADS.length*.6)return;buscado=q;for(const a of l)aprende(a,PESO.busca,1/l.length);gravarLogo();refila()}
+
+/* ordena os anúncios l para entrarem depois de "antes", a partir da posição pos da fila; "ate" limita quantos saem ordenados */
+const testes=new Set;
+function ordenar(l,antes,pos,geral,ate=1/0){const n=l.length,out=[],ult=new Map,resta=new Map,filas=new Map,vn={...VN},vc=VC;let vt=VT;if(!n)return out;
+ for(const a of l){let f=filas.get(a.niche);if(!f){filas.set(a.niche,f=[]);f.gosto=.55*Math.tanh((S.aff.niche[a.niche]||0)/6)}a._x.s=.6*a._x.q+1.2*gosto(a,f.gosto);f.push(a);if(n<LONGE*10||ate>n)resta.set(a.creator_id,(resta.get(a.creator_id)||0)+1)}
+ for(const f of filas.values())f.sort((a,b)=>b._x.s-a._x.s);
+ const seq=antes.map(a=>a.niche);antes.forEach((a,i)=>ult.set(a.creator_id,i-antes.length));
+ const lider=[...filas.keys()].sort((a,b)=>(S.aff.niche[b]||0)-(S.aff.niche[a]||0))[0],temLider=(S.aff.niche[lider]||0)>.5;
+ for(let k=0;k<n&&k<ate;k++){const R=n-k,z=seq.length,u=seq[z-1];let run=0;while(run<SEGUIDOS&&seq[z-1-run]===u&&u)run++;
+  const livre=a=>!(k-ult.get(a.creator_id)<LONGE),cabe=m=>!geral||m!==u||run<SEGUIDOS;let e=null,f=null,obrig=null,teste=false;
+  /* nicho ou perfil que sobraria amontoado no fim da fila entra agora */
+  if(geral)for(const[m,q]of filas)if(q.length>=SEGUIDOS*(R-q.length+1)-(m===u?run:0)-4&&cabe(m))obrig=m;
+  if(R<LONGE*10&&resta.size){let pior=0;for(const[c,q]of resta)if(q>1){const esp=Math.max(0,(ult.has(c)?ult.get(c)+LONGE:k)-k),falta=(q-1)*LONGE+1+esp-R;if(!esp&&falta>=-6&&falta+7>pior){const g=[...filas].find(([m,w])=>cabe(m)&&(!obrig||m===obrig)&&w.some(a=>a.creator_id===c));if(g){pior=falta+7;f=g[1];e=f.find(a=>a.creator_id===c)}}}}
+  /* uma vaga em cada quatro testa o assunto (UCB) ou o perfil menos visto */
+  if(!e&&!obrig&&(pos+k)%EXPLORA===EXPLORA-1){let mx=-1e9;for(const[m,q]of filas){if(!q.length||!cabe(m)||geral&&temLider&&m===lider)continue;
+    const c=q.find(a=>livre(a)&&!vc.has(a.creator_id)&&!ult.has(a.creator_id))||q.find(livre);if(!c)continue;
+    const v=.5*Math.tanh((S.aff.niche[m]||0)/6)+.7*Math.sqrt(Math.log(1+vt)/(1+(vn[m]||0)));if(v>mx){mx=v;e=c;f=q}}
+   if(e)teste=true}
+  if(!e){const cansa={};for(let j=Math.max(0,z-8);j<z;j++)cansa[seq[j]]=(cansa[seq[j]]||0)+1;
+   for(const video of pos+k?[false]:[true,false]){let mx=-1e9;for(const[m,q]of filas){if(!q.length||!cabe(m)||obrig&&m!==obrig)continue;const c=q.find(a=>livre(a)&&(!video||a.media_type==='video'));if(!c)continue;
+     const v=c._x.s-(geral?.09*(cansa[m]||0):0);if(v>mx){mx=v;e=c;f=q}}if(e)break}}
+  /* sem saída perfeita (fim de um nicho com poucos perfis): o perfil visto há mais tempo */
+  if(!e)for(const estrito of[true,false]){let mx=-1e9;for(const[m,q]of filas){if(!q.length||estrito&&!cabe(m))continue;for(const a of q){const v=ult.has(a.creator_id)?k-ult.get(a.creator_id):1e6;if(v>mx){mx=v;e=a;f=q}}}if(e)break}
+  teste?testes.add(e.ad_id):testes.delete(e.ad_id);f.splice(f.indexOf(e),1);if(!f.length)filas.delete(e.niche);if(resta.size)resta.set(e.creator_id,resta.get(e.creator_id)-1);ult.set(e.creator_id,k);seq.push(e.niche);out.push(e);vn[e.niche]=(vn[e.niche]||0)+1;vt++}
+ return out}
+/* tudo visto: volta do mais antigo para o mais novo, sem os 15 últimos */
+function reciclar(l,antes,geral){const p=new Set(antes.slice(-RECENTES).map(a=>a.ad_id)),v=l.filter(a=>!S.notint[a.ad_id]&&!p.has(a.ad_id)).sort((a,b)=>(S.seen[a.ad_id]||9e15)-(S.seen[b.ad_id]||9e15));
+ const o=v.slice(0,Math.max(1,v.length-Math.max(0,RECENTES-p.size))),out=[],h=antes.slice(-LONGE);
+ while(o.length&&out.length<60){let j=o.slice(0,30).findIndex(a=>!h.slice(1-LONGE).some(b=>b.creator_id===a.creator_id)&&!(geral&&h.slice(-SEGUIDOS).length===SEGUIDOS&&h.slice(-SEGUIDOS).every(b=>b.niche===a.niche)));
+  const[a]=o.splice(Math.max(0,j),1);out.push(a);h.push(a)}return out}
+const ultimosVistos=n=>Object.entries(S.seen).filter(x=>AD.has(x[0])).sort((a,b)=>b[1]-a[1]).slice(0,n).reverse().map(x=>AD.get(x[0]));
+/* refaz a fila de d a partir da posição k e mantém o que vem antes; d.rec é onde começam os repetidos */
+function fila(d,k){const h=d.list.slice(0,k),l=doNicho(d.niche),geral=d.niche==='todos',ja=new Set(h.map(a=>a.ad_id)),
+  antes=h.length<RECENTES?ultimosVistos(RECENTES+h.length).filter(a=>!ja.has(a.ad_id)).slice(-RECENTES).concat(h):h;
+ if(k>d.rec){d.list=d.list.filter((a,i)=>i<k||!S.notint[a.ad_id]);if(d.list.length-k<8)d.list.push(...reciclar(l,d.list.slice(-60).concat(ultimosVistos(1)).slice(0,-1),geral));return}
+ const novos=l.filter(a=>inedito(a)&&!ja.has(a.ad_id)),perto=ordenar(novos,antes.slice(-8),h.length,geral,k?ADIANTE:1/0);
+ if(perto.length<novos.length){for(const a of novos)a._x.m=1;for(const a of perto)a._x.m=0;const poe=a=>{if(a._x.m){a._x.m=0;perto.push(a)}};for(let i=k;i<d.list.length;i++)poe(d.list[i]);novos.forEach(poe)}
+ d.list=h.concat(perto);d.rec=1/0;
+ if(d.list.length-k<8){d.rec=d.list.length;const r=reciclar(l.filter(a=>S.seen[a.ad_id]||ja.has(a.ad_id)),antes.concat(perto),geral);d.list.push(...(r.length||d.list.length?r:l))}}
+/* fila nova com um inédito em primeiro. Sem "ja", quem ainda não viu o anúncio atual continua nele */
+function renovar(d,ja){const a=d.list&&d.list[d.i];if(!ja&&a&&inedito(a))return;d.list=[];d.i=0;fila(d,0);if(F.d===d)F.d=null}
+/* reordena só o que está adiante dos anúncios já montados: nada na tela se mexe */
+function refila(){const d=F.d;if(!d||!d.niche||F.i<0)return;const t0=performance.now();let k=F.i+3;for(const s of montados)k=Math.max(k,+s.dataset.i+1);
+ fila(d,k);F.list=d.list;pintarFila(k);feed.dataset.fila=(performance.now()-t0).toFixed(1)}
+function rotular(s){const a=s._a;s.dataset.ad=a.ad_id;s.dataset.niche=a.niche;s.setAttribute('aria-label',a.page_name)}
+function pintarFila(k){const l=F.list,n=l.length;for(let i=k;i<n;i++){let s=F.secs[i];if(!s){s=document.createElement('section');s.className='slide';s.dataset.i=i;F.secs.push(s);feed.append(s)}s._a=l[i]}
+ while(F.secs.length>n)F.secs.pop().remove()}
+
+/* o que a pessoa fez com o anúncio que está na tela; o relógio só anda com o feed visível */
+let V=null;
+function visto(){if(!V||V.visto)return;V.visto=true;for(const g of Object.values(S.aff))for(const k in g){const n=g[k]*ESQUECE;if(Math.abs(n)<.02)delete g[k];else g[k]=Math.round(n*1e3)/1e3}
+ if(!S.seen[V.a.ad_id])contar(V.a);S.seen[V.a.ad_id]=Date.now();V.a._x.f=true;gravarLogo()}
+const GRAU=[[0,0,0],PESO.ve,PESO.conclui,PESO.repete];
+function relogio(dt){if(!V||!noFeed()||aberta&&aberta.id==='sm')return; /* ler o menu não é assistir */
+ const v=atual();V.vis+=dt;if(V.vis>=650)visto();
+ const morto=!celula(F.i)?.dataset.v||celula(F.i).classList.contains('dead');if(morto)V.play+=dt;else if(v&&!v.paused&&v.readyState>2)V.play+=dt*v.playbackRate;
+ const dur=!morto&&v&&v.duration>0&&isFinite(v.duration)?v.duration*1e3:0,f=dur?V.play/dur:0,g=f>=1.05?3:V.play>=1e4||f>=.85?2:V.play>=4e3||f>=.45?1:0;
+ if(g>V.g){aprende(V.a,GRAU[g].map((p,i)=>p-GRAU[V.g][i]));V.g=g;visto();gravarLogo();if(!dedo)refila()}}
+/* saiu do anúncio passando para outro: conta como visto e, se foi rápido e pela primeira vez, como "não quis" */
+function passou(){if(!V)return;visto();if(V.vis<1600&&V.novo&&!V.g&&!V.quis)aprende(V.a,PESO.pula);V=null}
 
 /* ---------- navegação: uma pilha por aba, como no iOS ---------- */
 let tab='home';
@@ -495,7 +593,7 @@ function telaIni(s){const W=app.clientWidth,atualEl=$('#v'+topo().v);let cima,ba
  else{const a=antes();if(!a||a.d.v===topo().v)return null;cima=atualEl;baixo=$('#v'+a.d.v);baixo.hidden=false;pintar(a.d);ok=a.ir;nao=()=>{baixo.hidden=true}}
  cima.classList.remove('push');baixo.classList.remove('push');cima.classList.add('cima');T={s,W,cima,baixo,ok,nao};telaVai(T,0);return T}
 function telaVai(t,dx){const x=Math.min(t.W,Math.max(0,t.s<0?t.W+dx:dx));t.cima.style.transform=`translateX(${x}px)`;t.baixo.style.transform=`translateX(${-(1-x/t.W)*.28*t.W}px)`}
-function telaFim(t,ok){void t.cima.offsetWidth;t.cima.classList.add('vai');t.baixo.classList.add('vai');app.classList.add('anda');telaVai(t,ok?t.s*t.W:0);
+function telaFim(t,ok){void t.cima.offsetWidth;t.cima.classList.add('vai');t.baixo.classList.add('vai');app.classList.add('anda');telaVai(t,ok?t.s*t.W:0);if(ok&&t.s<0)sinal(ultimo,'perfil',PESO.alvo);
  depois(()=>{T=null;app.classList.remove('anda');if(ok){t.ok();render()}else{t.nao();for(const e of[t.cima,t.baixo]){e.classList.remove('cima','vai');e.style.transform=''}if(topo()===F.d)sync()}})}
 function abrirLista(ids,id,label){empurrar({v:'feed',list:ids.map(i=>AD.get(i)),i:Math.max(0,ids.indexOf(id)),label})}
 function abrirPerfil(id){const s=P[tab],b=s[s.length-2];if(b&&b.v==='profile'&&b.id===id)return voltar();empurrar({v:'profile',id})}
@@ -527,13 +625,13 @@ function slide(a){const c=CRE.get(a.creator_id),fotos=a.media_type==='carousel'&
 
 const texto=a=>{const h=(a.hook_headline||'').trim(),t=(a.copy_text||'').trim();return !h||norm(t).includes(norm(h))?(t||h):!t||norm(h).includes(norm(t))?h:h+'\n'+t};
 function legenda(sec,aberta){const p=$('.cap',sec),a=sec._a;if(!p)return;sec.classList.toggle('open',!!aberta);
- if(aberta){const ob=(l,x)=>/observado/.test(x)?x:`${l}: ${x}`;
+ if(aberta){sinal(a,'legenda',PESO.detalhe);const ob=(l,x)=>/observado/.test(x)?x:`${l}: ${x}`;
   p.innerHTML=`${esc(texto(a))}<div class="facts">Fanpage: ${esc(a.page_name)}<br>Contagem: ${esc(a.scale_basis)}<br>Países: ${a.countries[0]==='ALL'?'consulta mundial, sem lista de países':esc(paises(a))}<br>${esc(ob('Preço',a.price_label))}<br>${esc(ob('Checkout',a.checkout_label))}<br>Cloaker: ${esc(a.cloaker_badge)}. ${esc(a.cloaker_detail)}${a.catalog_badge?`<br>${esc(a.catalog_badge)}`:''}<br>As curtidas são da fanpage; a Meta não mostra por anúncio.</div><button class="more" data-act="mais" aria-expanded="true">menos</button>`;p.scrollTop=0;return}
  /* o corte em 2 linhas é do CSS; 260 letras já passam disso em qualquer largura */
  p.innerHTML=`<span class="leg">${esc(texto(a).slice(0,260).replace(/\s+/g,' '))}</span><button class="more" data-act="mais" aria-expanded="false">mais</button>`}
 
 const montados=new Set;
-function montar(sec){if(!sec||sec.firstChild)return;montados.add(sec);sec._k=0;sec.innerHTML=slide(sec._a);
+function montar(sec){if(!sec||sec.firstChild)return;montados.add(sec);rotular(sec);sec._k=0;sec.innerHTML=slide(sec._a);
  $$('.full',sec).forEach(im=>{const c=im.parentNode,ok=()=>{if(im.naturalWidth){if(!c.dataset.v)c.classList.toggle('fit',im.naturalWidth/im.naturalHeight>.66);c.classList.add('ok')}};
   im.complete&&im.naturalWidth?ok():im.addEventListener('load',ok);
   im.addEventListener('error',()=>{im.remove();if(!c.dataset.v){c.classList.add('dead');recado(sec)}})});
@@ -541,21 +639,22 @@ function montar(sec){if(!sec||sec.firstChild)return;montados.add(sec);sec._k=0;s
   $$('.dots i',sec).forEach((d,j)=>d.classList.toggle('on',j===k));$('.count',sec).textContent=`${k+1}/${sec._a.cards.length}`;F.paused=false;recado(sec);sync()},{passive:true});
  legenda(sec)}
 function desmontar(sec){if(!sec.firstChild)return;pool.forEach(v=>{if(v._c&&sec.contains(v._c))soltar(v)});sec.innerHTML='';montados.delete(sec);sec.classList.remove('on','paused','wait','open','clean','zoom','vel2')}
-function montarFeed(d){pool.forEach(soltar);montados.clear();clearTimeout(fimT);clearTimeout(arrT);F.vem=null;F.d=d;F.i=-1;F.paused=false;
- if(d.niche)d.list=misturar(doNicho(d.niche));F.list=d.list;
+function montarFeed(d){V=null;pool.forEach(soltar);montados.clear();clearTimeout(fimT);clearTimeout(arrT);F.vem=null;F.d=d;F.i=-1;F.paused=false;
+ if(d.niche)d.list?fila(d,d.i+1):renovar(d);F.d=d;F.list=d.list;
  const home=!!d.niche;$('#tabs').hidden=!home;$('#ctx').hidden=home;$('#ctx').textContent=d.label||'';$('#back').hidden=home;
  $$('#tabs button').forEach(b=>{const on=b.dataset.niche===d.niche;b.setAttribute('aria-selected',on);if(on)centrar(b)});
- feed.innerHTML=F.list.map((a,i)=>`<section class="slide" data-i="${i}" data-ad="${esc(a.ad_id)}" data-niche="${esc(a.niche)}" aria-label="${esc(a.page_name)}"></section>`).join('');
+ feed.innerHTML=F.list.map((a,i)=>`<section class="slide" data-i="${i}"></section>`).join('');
  F.secs=[...feed.children];F.secs.forEach((s,i)=>s._a=F.list[i]);ativar(d.i);alinhar()}
 const centrar=b=>{const p=b.parentNode;p.scrollTo({left:b.offsetLeft-p.offsetLeft-(p.clientWidth-b.offsetWidth)/2,behavior:'smooth'})};
 const alinhar=()=>{const h=feed.getBoundingClientRect().height;if(h)F.h=h;feed.scrollTop=F.d.i*F.h};
 /* transito: a troca aconteceu com a página ainda andando; só vira a chave. O trabalho pesado fica para depois do encaixe */
-function ativar(i,transito){if(i===F.i||!F.secs[i])return;const s=F.secs[i],velho=F.secs[F.i],va=atual();F.i=F.d.i=i;F.paused=false;ultimo=F.list[i];
+function ativar(i,transito){if(i===F.i||!F.secs[i])return;const s=F.secs[i],velho=F.secs[F.i],va=atual();passou();F.i=F.d.i=i;F.paused=false;ultimo=F.list[i];V={a:ultimo,vis:0,play:0,g:0,novo:!S.seen[ultimo.ad_id],visto:false,quis:false};
+ if(i===F.d.rec){const n=F.d.niche;setTimeout(()=>toast(`Você já viu todos os anúncios${n==='todos'?'':' de '+NOME[n]}. Repetindo a partir dos mais antigos.`,3200),60)}
  if(velho)velho.classList.remove('on','paused','wait');montar(s);s.classList.add('on');recado(s);
  if(!transito)return arrumar();
  if(va)va.muted=true;const v=puxarVideo(i);if(v)tocar(v);som()}
 /* janela de anúncios montados: 1 atrás, 2 à frente */
-function arrumar(){const i=F.i;for(const s of[...montados]){const k=+s.dataset.i;if(k<i-1||k>i+2){desmontar(s);continue}
+function arrumar(){const i=F.i;refila();for(const s of[...montados]){const k=+s.dataset.i;if(k<i-1||k>i+2){desmontar(s);continue}
   if(k!==i){s.classList.remove('on','paused','wait','clean','zoom','vel2');if(s.classList.contains('open'))legenda(s)}}
  for(const k of[i,i+1,i-1,i+2])montar(F.secs[k]);sync();for(const v of pool)if(v._c&&v.readyState<2)primar(v)}
 
@@ -614,11 +713,11 @@ function alternarSom(){F.muted=!F.muted;if(F.muted)delete S.pref.som;else S.pref
  pool.forEach(v=>{if(v===c){v.muted=F.muted;return}v.muted=true;if(!F.muted){v._pr=0;v.load()}}); /* load() dentro do toque libera o som dos próximos no iOS */
  if(c&&!F.paused)tocar(c);som();toast(F.muted?'Som desativado':'Som ativado')}
 const mmss=t=>{t=Math.max(0,Math.floor(t||0));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
-(function passo(){const v=atual(),s=F.secs[F.i];if(v&&s&&v.duration&&!F.scrub&&!v.paused)barra(s,v.currentTime/v.duration);requestAnimationFrame(passo)})();
+let pq=0;(function passo(t){relogio(Math.min(500,Math.max(0,t-pq||0)));pq=t||0;const v=atual(),s=F.secs[F.i];if(v&&s&&v.duration&&!F.scrub&&!v.paused)barra(s,v.currentTime/v.duration);requestAnimationFrame(passo)})(performance.now());
 function barra(s,f){const b=$('.scrub',s);if(!b)return;b.firstChild.style.transform=`scaleX(${f})`;if(F.scrub)b.lastChild.style.left=`calc((100% - 9px)*${f})`}
 function irPara(s,f){const v=atual();if(!v||!v.duration)return;f=Math.min(1,Math.max(0,f));v.currentTime=Math.min(v.duration-.05,f*v.duration);barra(s,f);$('.scrub',s).setAttribute('aria-valuenow',Math.round(f*100));$('.time',s).innerHTML=`<b>${mmss(f*v.duration)}</b> / ${mmss(v.duration)}`}
 feed.addEventListener('pointerdown',e=>{const b=e.target.closest('.scrub');if(!b||!atual())return;const s=b.closest('.slide'),r=b.getBoundingClientRect();
- F.scrub=true;s.classList.add('scrubbing');try{b.setPointerCapture(e.pointerId)}catch(_){}atual().pause();const mv=x=>irPara(s,(x.clientX-r.left)/r.width);mv(e);
+ F.scrub=true;sinal(s._a,'arrasta',PESO.detalhe);s.classList.add('scrubbing');try{b.setPointerCapture(e.pointerId)}catch(_){}atual().pause();const mv=x=>irPara(s,(x.clientX-r.left)/r.width);mv(e);
  const fim=()=>{b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',fim);b.removeEventListener('pointercancel',fim);s.classList.remove('scrubbing');F.scrub=false;F.paused=false;sync()};
  b.addEventListener('pointermove',mv);b.addEventListener('pointerup',fim);b.addEventListener('pointercancel',fim)});
 feed.addEventListener('keydown',e=>{const b=e.target.closest('.scrub'),v=atual();if(!b||!v||!v.duration||!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();irPara(b.closest('.slide'),(v.currentTime+(e.key==='ArrowRight'?3:-3))/v.duration)});
@@ -633,7 +732,7 @@ function coracao(sec,e){const r=sec.getBoundingClientRect(),h=document.createEle
 /* ---------- gestos: um controlador só, para nenhum brigar com o outro ---------- */
 const G={m:null,el:null,h:0,x:0,y:0,am:[]},ORD=NI.map(x=>x[0]);
 const vivo=m=>m&&m!=='nativo'&&m!=='fora';
-const abrirNicho=n=>{P.home=[HF[n]||(HF[n]={v:'feed',niche:n,i:0})]};
+const doFeed=n=>HF[n]||(HF[n]={v:'feed',niche:n,i:0}),abrirNicho=n=>{const d=doFeed(n);renovar(d);P.home=[d]};
 
 /* segurar a borda: 2x enquanto o dedo estiver na tela */
 let VL=null;
@@ -643,10 +742,30 @@ function velocidade(x){F.vel=x;pool.forEach(v=>{v.defaultPlaybackRate=v.playback
 
 /* segurar o centro: menu rápido */
 let mad=null;
-function menu(a){mad=a;const limpo=app.classList.contains('limpo'),l=(h,i,t)=>`<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${i}${t}</a>`;
- $('#mlist').innerHTML=`<button data-act="limpo" aria-pressed="${limpo}">${I.limpo}${limpo?'Sair do modo limpo':'Modo limpo'}</button>
+function menu(a){mad=a;$('#sm header span').textContent='Menu rápido';const limpo=app.classList.contains('limpo'),l=(h,i,t)=>`<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${i}${t}</a>`;
+ $('#mlist').innerHTML=`<button data-act="naoquero">${I.nao}Não tenho interesse</button><button data-act="porque">${I.info}Por que este anúncio?</button>
+ <button data-act="limpo" aria-pressed="${limpo}">${I.limpo}${limpo?'Sair do modo limpo':'Modo limpo'}</button>
  <div class="vl">${I.vel}<span>Velocidade</span><div role="group" aria-label="Velocidade">${[.75,1,1.5,2].map(x=>`<button data-act="vel" data-v="${x}" aria-pressed="${x===F.vel}">${x}x</button>`).join('')}</div></div>
- <button data-act="copycopy">${I.copia}Copiar copy + hook</button>${l(a.meta_ad_url,I.mega,'Abrir na Meta Ad Library')}${l(a.destination_url,I.bag,'Abrir página da oferta')}`;abrirSheet('#sm')}
+ <button data-act="copycopy">${I.copia}Copiar copy + hook</button>${l(a.meta_ad_url,I.mega,'Abrir na Meta Ad Library')}${l(a.destination_url,I.bag,'Abrir página da oferta')}<button data-act="resetar">${I.zera}<span>Resetar Recomendados</span></button>`;$('#mlist').scrollTop=0;abrirSheet('#sm')}
+function porque(a){const l=[],N=S.aff.niche[a.niche]||0,C=S.aff.creator[a.creator_id]||0,x=a._x,d=topo(),nn=NOME[a.niche];
+ if(d.niche&&F.i>=d.rec)l.push(['Você já viu todos','Este voltou por ser um dos que você viu há mais tempo.']);
+ else if(testes.has(a.ad_id))l.push(['Um teste',`A cada ${EXPLORA} anúncios, um sai do que você costuma ver para descobrir interesses novos.`]);
+ if(d.label)l.push(['Você abriu por uma lista',d.label]);else if(d.niche!=='todos')l.push(['Você está na aba '+nn,'Aqui só entram anúncios deste nicho.']);
+ if(N>=.8)l.push(['Seu interesse em '+nn,'Você assistiu, curtiu ou abriu anúncios deste nicho.']);else if(N<=-.8)l.push([nn+' aparece menos para você','Você costuma passar rápido por este nicho.']);
+ if(C>=.8)l.push(['Você interagiu com '+a.handle,'Por isso este perfil volta com outros anúncios.']);
+ const t=[...x.t.map(k=>[k,S.aff.traits[k]||0]),[a.media_type,S.aff.media[a.media_type]||0]].filter(k=>k[1]>=.8).sort((p,q)=>q[1]-p[1]).slice(0,2);
+ if(t.length)l.push(['Você tem visto mais',t.map(k=>TRACO[k[0]]).join(' e ')+'.']);
+ if(!Object.keys(S.aff.niche).length)l.push(['Ainda estou conhecendo o seu gosto','Assista, curta ou passe rápido, e a ordem muda.']);
+ l.push(['Força do anúncio',`${nf(a.scale_ads)} ads ativos e ${a.days_on} dias no ar. As curtidas da fanpage não contam.`]);
+ $('#sm header span').textContent='Por que este anúncio?';$('#mlist').innerHTML=l.map(([p,q])=>`<div class="pq"><b>${esc(p)}</b>${esc(q)}</div>`).join('');$('#mlist').scrollTop=0}
+/* tira o anúncio da fila e o próximo ocupa o lugar dele */
+function recusar(a){S.notint[a.ad_id]=Date.now();a._x.f=true;aprende(a,PESO.recusa);if(V&&V.a===a)visto();V=null;gravar();fecharTudo();const d=F.d,i=F.i,s=F.secs[i];
+ if(!s||s._a!==a||topo()!==d)return;if(d.niche)refila();if(F.list.length<2){if(antes())voltar();return toast('Vamos mostrar menos anúncios como este')}
+ desmontar(s);s.remove();F.secs.splice(i,1);d.list.splice(i,1);if(d.rec>i&&d.rec<1/0)d.rec--;F.secs.forEach((x,k)=>{if(k>=i)x.dataset.i=k});F.i=-1;
+ const n=Math.min(i,F.list.length-1);ativar(n);alinhar();const p=F.secs[n];p.classList.add('entra');setTimeout(()=>p.classList.remove('entra'),300);toast('Vamos mostrar menos anúncios como este')}
+function resetar(b){if(!b.dataset.ok){b.dataset.ok=1;b.lastChild.textContent='Toque de novo para apagar o que aprendi';return}
+ S.seen={};S.notint={};for(const g in S.aff)S.aff[g]={};espelhar();feitas.clear();testes.clear();buscado='';V=null;gravar();fecharTudo();
+ for(const n in HF)HF[n].list=null;const d=P.home[0];d.i=0;if(F.d===d||F.d&&F.d.niche)F.d=null;tab='home';P.home=[d];render();toast('Recomendados zerado. Curtidos e salvos continuam aqui.',2600)}
 
 /* pinça: amplia a mídia no ponto entre os dedos e volta ao soltar */
 let Z=null;
@@ -657,10 +776,10 @@ function pincaFim(){const{sec,md}=Z;Z=null;sec.classList.remove('zoom');app.clas
 
 /* troca de nicho com a página vizinha entrando junto com o dedo */
 let PG=null,np;
-function pilula(n){const e=$('#nichop'),lb=topo().v==='lib';e.innerHTML=`${esc(NOME[n])}<small>${lb?achar(n).length:doNicho(n).length} ads</small>`;app.style.setProperty('--np',(lb?lpag.offsetTop+56:$('#top').offsetHeight+10)+'px');e.classList.add('on');clearTimeout(np);np=setTimeout(()=>e.classList.remove('on'),950)}
+function pilula(n){const e=$('#nichop'),lb=topo().v==='lib';const ni=lb?0:doNicho(n).filter(inedito).length;e.innerHTML=`${esc(lb?NOME[n]:noFeedNome(n))}<small>${ni?nf(ni)+(ni>1?' inéditos':' inédito'):(lb?achar(n):doNicho(n)).length+' ads'}</small>`;app.style.setProperty('--np',(lb?lpag.offsetTop+56:$('#top').offsetHeight+10)+'px');e.classList.add('on');clearTimeout(np);np=setTimeout(()=>e.classList.remove('on'),950)}
 function vizinho(onde,n){const v=document.createElement('div');v.className='viz';v.setAttribute('aria-hidden','true');
  if(onde==='lib'){const l=achar(n),o=$('.ordem',lsc).cloneNode(true),g=document.createElement('div');o.firstElementChild.removeAttribute('id');o.firstElementChild.innerHTML=contagem(l);g.className=L.m==='grid'&&l.length?'grid':'';g.innerHTML=l.length?pecas(l.slice(0,L.m==='grid'?18:10)):semNada(n);v.append(o,g);lpag.append(v)}
- else{const l=misturar(doNicho(n)),a=l[HF[n]?HF[n].i:0]||l[0];v.innerHTML=`<div class="cell"><img class="poster" src="${esc(a.poster_data_uri)}" alt=""></div>`;feed.after(v)}
+ else{const d=doFeed(n);renovar(d);const a=d.list[d.i];v.innerHTML=`<div class="cell"><img class="poster" src="${esc(a.poster_data_uri)}" alt=""></div>`;feed.after(v)}
  return v}
 function pagIni(){const o=topo().v==='feed'?'home':topo().v,ls=o==='liked'?['like','save','follow']:ORD;
  PG={o,ls,k:ls.indexOf(o==='lib'?L.n:o==='home'?topo().niche:KT),main:o==='lib'?lsc:o==='home'?feed:$('#vliked .scroll'),W:app.clientWidth,dir:0,viz:null}}
@@ -676,17 +795,19 @@ function pagFim(p,ok){ok=ok&&!!p.alvo;const el=[p.main,p.viz].filter(Boolean);vo
 
 /* puxar para atualizar */
 let PX=null;
-function puxaIni(){const lb=topo().v==='lib',ptr=$('#ptr');PX={main:lb?lsc:feed,ptr,y:0};ptr.classList.remove('vai');app.style.setProperty('--pt',(lb?lpag.offsetTop+16:$('#top').offsetHeight+16)+'px')}
+function puxaIni(){const lb=topo().v==='lib',ptr=$('#ptr');PX={main:lb?lsc:feed,ptr,y:0,d:lb?null:topo()};ptr.classList.remove('vai');app.style.setProperty('--pt',(lb?lpag.offsetTop+16:$('#top').offsetHeight+16)+'px')}
 function puxaVai(p,dy){p.y=Math.min(120,Math.max(0,dy)*.5);p.main.style.transform=`translateY(${p.y}px)`;p.ptr.style.opacity=Math.min(1,p.y/44);p.ptr.style.setProperty('--pp',Math.min(1,p.y/56))}
 async function puxaFim(p,ok){void p.main.offsetWidth;p.main.classList.add('vai');p.main.style.transform=ok?'translateY(56px)':'';
- if(ok){p.ptr.style.opacity=1;p.ptr.classList.add('gira');const[m]=await Promise.all([checar(),new Promise(r=>setTimeout(r,750))]);toast(m);p.main.style.transform=''}
+ if(ok){p.ptr.style.opacity=1;p.ptr.classList.add('gira');const c=checar(),esp=new Promise(r=>setTimeout(r,750));
+  if(p.d){await esp;if(F.d===p.d&&V)visto();renovar(p.d,true);if(topo()===p.d&&!T&&!PG){montarFeed(p.d);sync()}p.main.style.transform='';c.then(m=>{if(/^Tem novidade/.test(m))return toast(m);const n=doNicho(p.d.niche).filter(inedito).length;if(n&&p.d.rec>0)toast(`${nf(n)} ${n>1?'inéditos':'inédito'} em ${noFeedNome(p.d.niche)}`)})}
+  else{const[m]=await Promise.all([c,esp]);toast(m);p.main.style.transform=''}}
  p.ptr.style.opacity=0;p.ptr.classList.remove('gira');setTimeout(()=>{p.main.classList.remove('vai');if(PX===p)PX=null},260)}
 async function checar(){if(typeof window.spytokVer!=='function')return`Acervo de ${new Date(DB.generated_at_utc).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} · ${nf(ADS.length)} anúncios`;
  let r=null;try{r=await Promise.race([window.spytokVer(),new Promise(k=>setTimeout(k,6000,null))])}catch(e){}
  return r==='novo'?'Tem novidade · toque em Atualizar':r==='igual'?'Nenhum anúncio novo por enquanto':'Sem conexão para buscar anúncios novos'}
 const atualizar=()=>{if(PX)return;puxaIni();puxaFim(PX,true)};
-/* tocar na aba em que já está: volta ao nº 1; se já está no topo, atualiza */
-function irTopo(t){const e=t==='lib'?lsc:feed,h=e.clientHeight;if(e.scrollTop<=1)return atualizar();if(e.scrollTop>3*h)e.scrollTop=2*h;e.scrollTo({top:0,behavior:'smooth'})}
+/* tocar na aba em que já está: no feed traz um inédito; na Biblioteca volta ao nº 1 e, se já está nele, atualiza */
+function irTopo(t){const e=lsc,h=e.clientHeight;if(t!=='lib'||e.scrollTop<=1)return atualizar();if(e.scrollTop>3*h)e.scrollTop=2*h;e.scrollTo({top:0,behavior:'smooth'})}
 
 /* o que o movimento quer dizer; min é a distância em px para decidir */
 function decide(dx,dy,min){const ax=Math.abs(dx),ay=Math.abs(dy),el=G.el;if(Math.max(ax,ay)<min)return null;
@@ -748,11 +869,11 @@ if(S.pref.som)app.addEventListener('click',e=>{if(!F.muted||e.target.closest('[d
 
 /* ---------- ações ---------- */
 function curtir(a,on){const antes=!!S.like[a.ad_id];if(on===undefined)on=!antes;if(on)S.like[a.ad_id]=S.like[a.ad_id]||Date.now();else delete S.like[a.ad_id];
- gravar();$$(`.slide[data-ad="${a.ad_id}"] .like`).forEach(b=>{b.setAttribute('aria-pressed',on);b.lastChild.textContent=kf(curtidas(a));if(on&&!antes)animar(b)})}
+ if(on!==antes){aprende(a,PESO.curte,on?1:-1);if(V&&V.a===a)V.quis=on}gravar();refila();$$(`.slide[data-ad="${a.ad_id}"] .like`).forEach(b=>{b.setAttribute('aria-pressed',on);b.lastChild.textContent=kf(curtidas(a));if(on&&!antes)animar(b)})}
 const animar=b=>{b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')};
-function salvar(a){const on=!S.save[a.ad_id];if(on)S.save[a.ad_id]=Date.now();else delete S.save[a.ad_id];gravar();
+function salvar(a){const on=!S.save[a.ad_id];if(on)S.save[a.ad_id]=Date.now();else delete S.save[a.ad_id];aprende(a,PESO.guarda,on?1:-1);if(V&&V.a===a)V.quis=on;gravar();refila();
  $$(`.slide[data-ad="${a.ad_id}"] .save`).forEach(b=>{b.setAttribute('aria-pressed',on);b.lastChild.textContent=on?'Salvo':'Salvar';if(on)animar(b)});toast(on?'Salvo em Curtidos':'Removido dos salvos')}
-function seguir(id){const on=!S.follow[id];if(on)S.follow[id]=Date.now();else delete S.follow[id];gravar();
+function seguir(id){const on=!S.follow[id];if(on)S.follow[id]=Date.now();else delete S.follow[id];aprende(V&&V.a.creator_id===id?V.a:doPerfil(id),PESO.alvo,on?1:-1);if(V&&V.a.creator_id===id)V.quis=on;gravar();refila();
  $$(`.plus[data-id="${id}"]`).forEach(b=>{b.setAttribute('aria-pressed',on);b.firstChild.innerHTML=on?I.check:I.plus});
  $$(`.seg[data-id="${id}"]`).forEach(b=>{b.setAttribute('aria-pressed',on);b.textContent=on?'Seguindo':'Seguir'})}
 function copiar(t,m){const plano=()=>{const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';document.body.append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}x.remove();toast(ok?m:'Não deu para copiar neste navegador')};
@@ -777,14 +898,14 @@ function listar(){const a=cad,meus=(S.com[a.ad_id]||[]).slice().reverse(),n=cont
  $('#clist').innerHTML=meus.map(c=>it(c,1)).join('')+a.comments_seed.map(c=>it(c,0)).join('');
  $$(`.slide[data-ad="${a.ad_id}"] .comment span`).forEach(s=>s.textContent=n)}
 const quando=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'agora':m<60?m+' min':m<1440?Math.floor(m/60)+' h':Math.floor(m/1440)+' d'};
-function comentar(t){t=t.trim();if(!t||!cad)return;(S.com[cad.ad_id]=S.com[cad.ad_id]||[]).push({id:'eu-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),text:t,t:Date.now()});gravar();listar();$('#clist').scrollTop=0}
+function comentar(t){t=t.trim();if(!t||!cad)return;(S.com[cad.ad_id]=S.com[cad.ad_id]||[]).push({id:'eu-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),text:t,t:Date.now()});sinal(cad,'comenta',PESO.guarda);gravar();listar();$('#clist').scrollTop=0}
 const enviar=()=>{const i=$('#ctext');comentar(i.value);i.value='';$('.send').disabled=true};
 $('#ctext').addEventListener('input',e=>$('.send').disabled=!e.target.value.trim());
 $('#ctext').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();enviar()}});
 if(VV){const kb=()=>{const k=Math.max(0,app.clientHeight-VV.height-VV.offsetTop),on=k>80&&campo();app.style.setProperty('--kb',(on?k:0)+'px');on?app.style.setProperty('--vh',VV.height+'px'):app.style.removeProperty('--vh');app.classList.toggle('kbd',on)};VV.addEventListener('resize',kb);VV.addEventListener('scroll',kb);document.addEventListener('focusout',()=>setTimeout(kb))}
 
 /* nichos, perfis e abrir */
-function nichos(){const at=P.home[0].niche;$('#nlist').innerHTML=NI.map(([n])=>{const l=ranking(n);return `<li><button class="nx" data-act="nicho" data-niche="${n}"><i class="pp">${misturar(l).slice(0,3).map(a=>`<img src="${esc(a.poster_data_uri)}" alt="">`).join('')}</i><span><b>${esc(NOME[n])}</b><small>${l.length} anúncios · até ${nf(l[0].scale_ads)} ativos</small></span>${n===at?I.check:''}</button></li>`}).join('');abrirSheet('#sn')}
+function nichos(){const at=P.home[0].niche;$('#nlist').innerHTML=NI.map(([n])=>{const l=ranking(n);return `<li><button class="nx" data-act="nicho" data-niche="${n}"><i class="pp">${misturar(l).slice(0,3).map(a=>`<img src="${esc(a.poster_data_uri)}" alt="">`).join('')}</i><span><b>${esc(noFeedNome(n))}</b><small>${n==='todos'?'Pelo que você assiste, curte e salva':`${l.length} anúncios · até ${nf(l[0].scale_ads)} ativos`}</small></span>${n===at?I.check:''}</button></li>`}).join('');abrirSheet('#sn')}
 const linhaPerfil=c=>`<li><button class="pr" data-act="irperfil" data-id="${esc(c.creator_id)}"><i class="a">${avatar(c)}</i><span class="t"><b>${esc(c.handle)}</b><small>${esc(c.page_name)} · ${esc(NOME[c.niche])}</small></span><em>${nf(c.total_active_ads)}<small>ativos</small></em></button></li>`;
 const porEscala=l=>l.slice().sort((x,y)=>y.total_active_ads-x.total_active_ads);
 function perfis(){const q=norm($('#pq').value.trim()),l=porEscala(CR).filter(c=>!q||norm([c.handle,c.page_name,c.domain,NOME[c.niche],c.fanpages.map(f=>f.page_name+' '+f.page_id).join(' ')].join(' ')).includes(q));$('#plist').innerHTML=l.map(linhaPerfil).join('')||'<li class="vazio"><b>Nenhum perfil encontrado</b>Tente outro nome ou domínio.</li>'}
@@ -812,6 +933,7 @@ function lib(){const q=norm(L.q.trim()),k=[L.n,q,L.m].join('|');if(k===L.k){font
  $('#lout').innerHTML=l.length?pecas(l):semNada(L.n);
  lsc.scrollTop=L.y=0}
 $('#q').addEventListener('input',e=>{L.q=e.target.value;lib()});
+$('#q').addEventListener('change',buscou);
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 let KT='like';
 function liked(){const n=o=>Object.keys(o).filter(i=>AD.has(i)).length,nfol=Object.keys(S.follow).filter(i=>CRE.has(i)).length;
@@ -839,28 +961,31 @@ function perfil(d){const c=CRE.get(d.id),el=$('#vprofile'),pg=d.pg||c.primary_pa
 const A={
  back:voltar,mute:alternarSom,close:fecharTudo,
  aba:b=>{const t=b.dataset.tab;if(t==='mais')return nichos();const mesma=t===tab;if(!mesma)raiz=tab;tab=t;if(mesma){if(P[t].length>1)P[t]=[P[t][0]];else if(t==='home'||t==='lib')return irTopo(t);else{const s=$('#v'+topo().v+' .scroll:not(.hs)');if(s)s.scrollTo({top:0,behavior:'smooth'});return}}
-  if(t==='profile'&&!mesma)P.profile=[{v:'profile',id:ultimo.creator_id}];render()},
+  if(t==='profile'&&!mesma)P.profile=[{v:'profile',id:ultimo.creator_id}];
+  if(t==='home'&&P.home.length===1)renovar(P.home[0]); /* voltar mantém o anúncio; tocar em Início traz um inédito */
+  render()},
  nicho:b=>{const n=b.dataset.niche;if(tab==='home'&&topo()===HF[n]){fecharTudo();return irTopo('home')}tab='home';abrirNicho(n);render()},
+ naoquero:()=>recusar(mad),porque:()=>porque(mad),resetar,
  limpo:()=>{app.classList.toggle('limpo');fecharTudo()},vel:b=>{velocidade(+b.dataset.v);fecharTudo()},
- copycopy:()=>{const h=(mad.hook_headline||'').trim(),t=(mad.copy_text||'').trim();fecharTudo();copiar(h&&!norm(t).startsWith(norm(h))?h+'\n\n'+t:t||h,'Copy copiada!')},
+ copycopy:()=>{sinal(mad,'copia',PESO.alvo);const h=(mad.hook_headline||'').trim(),t=(mad.copy_text||'').trim();fecharTudo();copiar(h&&!norm(t).startsWith(norm(h))?h+'\n\n'+t:t||h,'Copy copiada!')},
  search:()=>{raiz=tab;tab='lib';P.lib=[P.lib[0]];render();$('#q').focus()},
  qx:()=>{L.q=$('#q').value='';lib();$('#q').focus()},
  lnicho:b=>{L.n=b.dataset.niche;lib();centrar(b)},mode:b=>{L.m=b.dataset.m;lib()},ktab:b=>{KT=b.dataset.k;liked()},
- tile:b=>abrirLista(fonte,b.dataset.ad,rotulo),
- perfil:b=>abrirPerfil(b.dataset.id),irperfil:b=>{const id=b.dataset.id;if(topo().v==='profile'){P[tab][P[tab].length-1]={v:'profile',id};render()}else empurrar({v:'profile',id})},
+ tile:b=>{if(L.q&&topo().v==='lib')buscou();abrirLista(fonte,b.dataset.ad,rotulo)},
+ perfil:(b,s)=>{sinal(s?s._a:doPerfil(b.dataset.id),'perfil',PESO.alvo);abrirPerfil(b.dataset.id)},irperfil:b=>{const id=b.dataset.id;sinal(doPerfil(id),'perfil',PESO.alvo);if(topo().v==='profile'){P[tab][P[tab].length-1]={v:'profile',id};render()}else empurrar({v:'profile',id})},
  trocar:()=>{$('#pq').value='';perfis();$('#plist').scrollTop=0;abrirSheet('#sp')},
  fps:()=>{const d=topo();d.ab=!d.ab;perfil(d)},fp:b=>{const d=topo();d.pg=b.dataset.p||null;d.ab=false;perfil(d)},
  seguir:b=>seguir(b.dataset.id),like:(b,s)=>curtir(s._a),comentar:(b,s)=>comentarios(s._a),salvar:(b,s)=>salvar(s._a),abrir:(b,s)=>compartilhar(s._a),
  mais:(b,s)=>legenda(s,!s.classList.contains('open')),
  retry:(b,s)=>{const k=s._k;s.classList.remove('open');pool.forEach(v=>{if(v._c&&s.contains(v._c))soltar(v)});s.innerHTML='';montar(s);const p=$('.photos',s);if(p&&k)p.scrollLeft=k*p.clientWidth;F.paused=false;sync()},
- chip:b=>comentar(b.textContent),send:enviar,copiar:()=>copiar(sad.meta_ad_url,'Link do anúncio copiado'),
+ chip:b=>comentar(b.textContent),send:enviar,copiar:()=>{sinal(sad,'copia',PESO.alvo);copiar(sad.meta_ad_url,'Link do anúncio copiado')},
  clike:b=>{const id=b.closest('.cm').dataset.id;if(S.cl[id])delete S.cl[id];else S.cl[id]=1;gravar();const on=!!S.cl[id],base=(cad.comments_seed.find(c=>c.id===id)||{}).likes||0;b.setAttribute('aria-pressed',on);$('.q',b).textContent=base+(on?1:0)||'';if(on)animar(b)},
  apagar:b=>{const id=b.closest('.cm').dataset.id,k=cad.ad_id;S.com[k]=S.com[k].filter(c=>c.id!==id);if(!S.com[k].length)delete S.com[k];delete S.cl[id];gravar();listar()},
  responder:b=>{const i=$('#ctext');i.value='@'+b.dataset.n+' ';$('.send').disabled=false;i.focus()}};
-app.addEventListener('click',e=>{const b=e.target.closest('[data-act],a,.scrub,input'),s=e.target.closest('.slide');if(b&&b.dataset.act){A[b.dataset.act](b,s);return}if(b)return;if(s)toque(e,s)});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act],a,.scrub,input'),s=e.target.closest('.slide');if(b&&b.dataset.act){A[b.dataset.act](b,s);return}if(b&&b.tagName==='A')sinal(s?s._a:b.closest('#sm')?mad:b.closest('#ss')?sad:topo().v==='profile'?doPerfil(topo().id):null,/facebook\.com/.test(b.href)?'meta':'oferta',PESO.alvo);if(b)return;if(s)toque(e,s)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')aberta?fecharTudo():voltar()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){soltaVel();pararTudo()}else if(topo()===F.d)sync()});
-addEventListener('pagehide',pararTudo);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){soltaVel();pararTudo();gravarSaida()}else if(topo()===F.d)sync()});
+addEventListener('pagehide',()=>{pararTudo();gravarSaida()});
 
 /* ---------- início ---------- */
 $('#back').innerHTML=I.back;$('#search').innerHTML=I.search;$('#pill').innerHTML=I.mute.replace('<svg','<svg width="20" height="20"')+'Ativar som';$('#lupa').innerHTML=$('#lupa2').innerHTML=I.search;
@@ -875,7 +1000,7 @@ render();
 </script>
 <script id="spytok-pwa">
 (()=>{'use strict';
-const B='/spytok-pwa/',N=529,BUILD_UTC='2026-12-24T20:14:43Z';
+const B='/spytok-pwa/',N=529,BUILD_UTC='2026-12-24T21:27:43Z';
 if('serviceWorker'in navigator)navigator.serviceWorker.register(B+'sw.js',{scope:B,updateViaCache:'none'}).catch(()=>{});
 const h=document.createElement('div');h.id='spytok-pill';h.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:none';
 const r=h.attachShadow({mode:'open'});
