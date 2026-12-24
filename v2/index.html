@@ -1188,48 +1188,19 @@ document.addEventListener("click",e=>{if(!S.want)return;S.want=false;if(e.target
 </script>
 <script id="spytok-pwa">
 (()=>{'use strict';
-const B='/spytok-pwa/',V=2,N=345,BUILD_UTC='2026-12-24T15:57:51Z',alone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const B='/spytok-pwa/',N=345,BUILD_UTC='2026-12-24T18:55:41Z';
 if('serviceWorker'in navigator)navigator.serviceWorker.register(B+'sw.js',{scope:B,updateViaCache:'none'}).catch(()=>{});
-const mem={};const ler=k=>{try{return localStorage.getItem(k)}catch(e){return mem[k]}},guardar=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}};
 const h=document.createElement('div');h.id='spytok-pill';h.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:none';
 const r=h.attachShadow({mode:'open'});
 r.innerHTML=`<style>
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;font-family:"TikTok Sans",-apple-system,system-ui,sans-serif}
-button,a{border:0;background:none;color:inherit;font-size:14px;font-weight:700;text-decoration:none;touch-action:manipulation;cursor:pointer;display:grid;place-items:center;white-space:nowrap}
+.t{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 56px);display:grid;place-items:center;height:44px;margin:0;padding:0 18px;border:0;border-radius:22px;background:#FE2C55;color:#fff;font:700 14px "TikTok Sans",-apple-system,system-ui,sans-serif;white-space:nowrap;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;pointer-events:auto;box-shadow:0 4px 18px rgba(0,0,0,.45)}
 [hidden]{display:none!important}:focus-visible{outline:2px solid #25F4EE;outline-offset:-2px}
-.p{position:absolute;left:0;top:calc(env(safe-area-inset-top,0px) + 96px);display:flex;align-items:center;height:44px;color:#fff;pointer-events:auto}
-.k{width:34px;height:44px;justify-items:start}.k b{display:grid;place-items:center;width:26px;height:34px;border-radius:0 9px 9px 0;background:rgba(0,0,0,.55);font-size:12px;border:solid rgba(255,255,255,.22);border-width:1px 1px 1px 0}
-.o{display:none;align-items:center;height:44px;padding:0 4px;border-radius:0 12px 12px 0;background:rgba(18,18,18,.96);border:solid rgba(255,255,255,.16);border-width:1px 1px 1px 0}
-.open .o{display:flex}.open .k{display:none}
-.o a,.o button{min-width:40px;height:42px;padding:0 8px;color:rgba(255,255,255,.65)}.o a[aria-current]{color:#fff;box-shadow:inset 0 -2px #FE2C55}
-.o span{padding:0 8px;font-size:12px;font-weight:600;color:rgba(255,255,255,.8);white-space:nowrap}.o span i{color:#25F4EE;font-style:normal}
-.o .i{color:#FE2C55}
-.t{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 56px);height:44px;padding:0 18px;border-radius:22px;background:#FE2C55;color:#fff;pointer-events:auto;box-shadow:0 4px 18px rgba(0,0,0,.45)}
-.d{position:absolute;inset:0;background:rgba(0,0,0,.6);pointer-events:auto;display:flex;align-items:flex-end;justify-content:center}
-.g{width:100%;max-width:480px;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));border-radius:14px 14px 0 0;background:#121212;color:#fff;font-size:16px;line-height:1.4}
-.g h2{font-size:18px;margin-bottom:14px}.g ol{padding-left:22px}.g li{margin-bottom:10px}.g svg{width:20px;height:20px;vertical-align:-4px}
-.g p{font-size:14px;color:rgba(255,255,255,.7);margin:4px 0 16px}.g button{width:100%;height:48px;border-radius:8px;background:#FE2C55;color:#fff;font-size:16px}
-</style><div class="p"><button class="k" aria-label="Trocar versão do app" aria-expanded="false"><b>V${V}</b></button>
-<div class="o" role="group" aria-label="Versão do app">${[1,2,3].map(n=>`<a href="${B}v${n}/"${n===V?' aria-current="page"':''}>V${n}</a>`).join('')}<span><i>•</i> ${N} ads</span><button class="i"${alone?' hidden':''} aria-label="Instalar na Tela de Início">+PWA</button><button class="x" aria-label="Recolher">‹</button></div></div>
-<button class="t" role="status" hidden></button>
-<div class="d" hidden><div class="g" role="dialog" aria-modal="true" aria-label="Instalar o SpyTok"><h2>Instalar no iPhone</h2><ol><li>No Safari, toque em Compartilhar <svg viewBox="0 0 24 24" fill="none" stroke="#25F4EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg></li><li>Escolha “Adicionar à Tela de Início”</li><li>Abra pelo ícone SpyTok</li></ol><p>Se o Compartilhar não aparecer, toque antes em •••. Se o link abriu dentro do WhatsApp, abra no Safari primeiro.</p><button>Entendi</button></div></div>`;
-const q=s=>r.querySelector(s),p=q('.p'),t=q('.t'),d=q('.d');
-let fecha;const abrir=(on,auto)=>{clearTimeout(fecha);p.classList.toggle('open',on);q('.k').setAttribute('aria-expanded',on);if(on)fecha=setTimeout(()=>abrir(false),auto||8000)};
-q('.k').onclick=()=>abrir(true);q('.x').onclick=()=>abrir(false);
-q('.i').onclick=()=>{abrir(false);d.hidden=false;q('.g button').focus()};
-q('.g button').onclick=()=>{d.hidden=true};d.onclick=e=>{if(e.target===d)d.hidden=true};
+</style><button class="t" role="status" hidden></button>`;
+const t=r.querySelector('.t');
 /* o endereço novo fura a cópia velha da CDN; a página do SW já é sempre rede primeiro */
 t.onclick=async()=>{t.disabled=true;t.textContent='Atualizando…';try{const g=await navigator.serviceWorker.getRegistration(B);if(g)await Promise.race([g.update(),new Promise(k=>setTimeout(k,1500))])}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
 for(const e of ['click','pointerdown','pointerup','touchstart','touchend','keydown'])h.addEventListener(e,x=>x.stopPropagation(),{passive:true});
 document.body.append(h);
-/* a aba só existe no feed limpo: some nas outras telas, durante o arrasto entre elas e com gaveta aberta; o aviso .t não depende disso */
-const telas=[...document.querySelectorAll('.view,.screen')],gavetas=[...document.querySelectorAll('.sheet')],inicio=()=>document.querySelector('nav :is([data-tab=home],[data-tab=feed],[data-nav=feed])');
-const noFeed=()=>{const b=inicio(),v=telas.filter(e=>!e.hidden&&getComputedStyle(e).visibility!=='hidden');return!!b&&b.getAttribute('aria-current')==='page'&&v.length===1&&v[0]===telas[0]&&!gavetas.some(e=>e.matches('.on,.open'))};
-const ajusta=()=>{const some=!noFeed();if(some===p.hidden)return;p.hidden=some;if(some)abrir(false)};
-const olho=new MutationObserver(ajusta);for(const e of [...telas,...gavetas])olho.observe(e,{attributes:true,attributeFilter:['class','hidden']});
-for(const e of document.querySelectorAll('nav'))olho.observe(e,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-current']});
-for(const e of ['click','touchend','transitionend','pageshow'])addEventListener(e,()=>setTimeout(ajusta),{capture:true,passive:true});
-ajusta();if(!alone&&!p.hidden&&!ler('spytok-visto')){guardar('spytok-visto','1');abrir(true,12000)}
 /* devolve 'novo', 'igual' ou null (sem resposta); as telas usam no puxar para atualizar */
 async function ver(){if(document.hidden)return null;try{const a=await fetch(B+'ads-meta.json?t='+Date.now(),{cache:'no-store'});if(!a.ok)return null;const m=await a.json();if(t.disabled)return'novo';
  if(m.count>N)t.textContent='🔥 +'+(m.count-N)+' novos ads · Atualizar';else if(m.build_utc&&m.build_utc!==BUILD_UTC)t.textContent='✨ Nova versão pronta · Atualizar';else{t.hidden=true;return'igual'}

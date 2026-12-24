@@ -23,8 +23,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 /* sem 100vh/100dvh: no iPhone instalado essas alturas descontam a área segura e a barra fica no meio da tela */
-html{width:100%;height:100%;min-height:-webkit-fill-available;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none}
-body{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:auto!important;background:#000;overflow:hidden;overscroll-behavior:none}
+html,body{position:fixed;inset:0;width:100%;height:100%;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none}
 body{font:400 15px/1.35 "TikTok Sans",-apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0;-webkit-appearance:none;appearance:none}
 button,a,[data-act]{cursor:pointer;touch-action:manipulation}
@@ -34,8 +33,10 @@ button:active,a:active{opacity:.6}
 [tabindex="-1"]:focus{outline:0}
 svg{display:block}
 ul,ol{list-style:none}
-#app{position:fixed;top:0;right:0;bottom:0;left:0;height:auto!important;max-width:480px;margin:0 auto;overflow:hidden;background:#000}
-.view{z-index:0;position:absolute;top:0;left:0;right:0;bottom:var(--barra);background:#000;overflow:hidden}
+/* a barra é o rodapé da coluna, não um elemento solto: enquanto o #app couber na tela, ela está na tela */
+#app{position:fixed;top:0;right:0;left:0;height:100%;max-width:480px;margin:0 auto;overflow:hidden;background:#000;display:flex;flex-direction:column}
+#stage{position:relative;flex:1 1 auto;min-height:0;width:100%;overflow:hidden}
+.view{z-index:0;position:absolute;inset:0;background:#000;overflow:hidden}
 .view.push{animation:push .28s var(--ease)}
 @keyframes push{from{transform:translateX(100%)}}
 .view.cima{z-index:1;box-shadow:-10px 0 30px rgba(0,0,0,.5)}
@@ -60,7 +61,7 @@ ul,ol{list-style:none}
 
 /* feed */
 #feed{position:absolute;inset:0;overflow-y:scroll;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
+.slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000;contain:layout paint}
 .media{position:absolute;inset:0;transform-origin:50% 0;transition:transform .32s var(--ease)}
 .cell{position:relative;width:100%;height:100%;overflow:hidden;background:#000}
 .cell img,.cell video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -96,9 +97,10 @@ ul,ol{list-style:none}
 .hd{display:flex;align-items:center;max-width:100%;min-height:32px;font-size:17px;font-weight:700;text-align:left;white-space:nowrap}
 .hd b{font-weight:700;overflow:hidden;text-overflow:ellipsis}
 .hd span{flex:none;font-size:14px;font-weight:500;color:rgba(255,255,255,.85);margin-left:6px}
-.cap{font-size:15px;line-height:20px;overflow-wrap:anywhere}
-.cap .more{display:inline;font-weight:700;padding:6px 8px;margin:-6px -4px}
-.slide.open .cap{max-height:42vh;overflow-y:auto;overscroll-behavior:contain;white-space:pre-line;-webkit-overflow-scrolling:touch}
+.cap{display:flex;align-items:flex-end;font-size:15px;line-height:20px;overflow-wrap:anywhere}
+.cap .leg{flex:0 1 auto;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.cap .more{flex:none;font-weight:700;padding:6px 8px;margin:-6px -4px -6px 0}
+.slide.open .cap{display:block;max-height:42vh;overflow-y:auto;overscroll-behavior:contain;white-space:pre-line;-webkit-overflow-scrolling:touch}
 .facts{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.25);font-size:13px;line-height:19px;color:rgba(255,255,255,.88);white-space:normal}
 .ad{display:inline-block;margin:7px 0 0;padding:2px 6px;border-radius:3px;background:rgba(255,255,255,.2);font-size:12px;line-height:16px;font-weight:500;text-shadow:none}
 .song{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:14px;line-height:20px;font-weight:500}
@@ -134,7 +136,7 @@ ul,ol{list-style:none}
 .commenting #top,.commenting #pill,.commenting .meta,.commenting .rail,.commenting .shade,.commenting .scrub,.commenting .count{opacity:0;pointer-events:none}
 
 /* barra inferior */
-#bar{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;height:var(--barra);padding-bottom:var(--sab-bar);background:#000;display:flex;z-index:6;border-top:.5px solid rgba(255,255,255,.12)}
+#bar{position:relative;flex:0 0 var(--barra);width:100%;height:var(--barra);padding-bottom:var(--sab-bar);background:#000;display:flex;z-index:8;border-top:.5px solid rgba(255,255,255,.12);transform:translateZ(0);-webkit-transform:translateZ(0)}
 #bar button{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:600;line-height:12px;color:rgba(255,255,255,.6)}
 #bar button[aria-current=page]{color:#fff}
 #bar svg{width:26px;height:26px}
@@ -306,13 +308,14 @@ input::-webkit-search-cancel-button{display:none}
 .sh .mt i{background:#1877F2}.sh .of i{background:var(--rosa)}
 #toast{position:absolute;z-index:20;left:50%;bottom:calc(var(--barra) + 24px);transform:translate(-50%,10px);max-width:86%;padding:11px 16px;border-radius:8px;background:rgba(47,47,47,.97);font-size:14px;font-weight:500;text-align:center;opacity:0;pointer-events:none;transition:.2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-@media (max-width:540px){#app,#bar{max-width:none;width:100%}}
+@media (max-width:540px){#app{max-width:none;width:100%}}
 @media (max-height:600px){.rail{gap:2px}.rail svg{width:31px;height:31px}.disc{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <div id="app">
+ <div id="stage">
   <main id="vfeed" class="view" aria-label="Feed de anúncios">
     <div id="feed"></div>
     <div id="top">
@@ -344,9 +347,10 @@ input::-webkit-search-cancel-button{display:none}
 
   <section id="vprofile" class="view col" aria-label="Perfil Meta" hidden></section>
 
-  <nav id="bar" aria-label="Principal"></nav>
   <div id="ptr" aria-hidden="true"><i></i><i></i></div>
   <div id="nichop" aria-hidden="true"></div>
+ </div>
+  <nav id="bar" aria-label="Principal"></nav>
   <div id="dim" data-act="close"></div>
 
   <div id="sc" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sct" tabindex="-1">
@@ -426,16 +430,33 @@ const gravar=()=>store.save(S);
 
 const app=$('#app'),feed=$('#feed'),bar=$('#bar'),lsc=$('#lscroll'),lpag=$('#lpag');
 
-/* iPhone instalado: se o WebKit entregar uma área menor que a tela, estica até a base física.
-   Só iOS: no Android instalado, screen.height inclui as barras do sistema. */
-const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||'standalone'in navigator;
+/* Só o #app é ajustado; a #bar vem junto por ser o rodapé dele.
+   iPhone instalado: altura da tela física, mesmo que o WebKit entregue menos. Safari: a área visível. Outros: só o CSS
+   (no Android instalado, screen.height inclui as barras do sistema).
+   Cada passada calcula o valor final e só escreve se mudou, então repetir não acumula erro. */
+const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||'standalone'in navigator,VV=window.visualViewport;
 const instalado=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-function syncViewport(){const f=document.activeElement;if(f&&f.matches('input'))return; /* teclado aberto desloca a página */
- const H=screen.height;if(!(iOS&&instalado()&&H>screen.width&&Math.abs(innerWidth-screen.width)<2)){for(const e of[document.body,app,bar]){e.style.removeProperty('bottom');e.style.removeProperty('height')}return}
- for(const e of[document.body,app])if(e.getBoundingClientRect().bottom<H-2){e.style.bottom='auto';e.style.setProperty('height',H+'px','important')}
- const falta=bar.getBoundingClientRect().bottom-H;if(Math.abs(falta)>.5)bar.style.bottom=(parseFloat(bar.style.bottom)||0)+falta+'px'}
+/* campo que sumiu junto com a tela não conta: o WebKit pode manter o foco nele depois de fechar o teclado */
+const campo=()=>{const f=document.activeElement;return!!f&&/^(INPUT|TEXTAREA)$/.test(f.tagName)&&f.getClientRects().length>0};
+const fixa=(p,v)=>{v=v===null?'':Math.round(v)+'px';if(app.style.getPropertyValue(p)!==v)v?app.style.setProperty(p,v,'important'):app.style.removeProperty(p)};
+let vpT=[];
+const reagendar=()=>{vpT.forEach(clearTimeout);vpT=[120,320,650].map((ms,k)=>setTimeout(()=>{if(k===2)vpT=[];syncViewport(k===2)},ms))};
+function syncViewport(fim){
+ if(campo())return; /* teclado aberto: mantém o último valor bom; o focusout chama de novo */
+ if(!iOS)return;
+ const H=screen.height,pwa=instalado()&&H>screen.width&&Math.abs(innerWidth-screen.width)<2;
+ /* sem foco e ainda baixa: o teclado está descendo. Espera até 650 ms e depois ajusta de qualquer jeito */
+ if(VV&&VV.scale<1.01&&VV.height<(pwa?H:document.documentElement.clientHeight)-140&&fim!==true){if(!vpT.length)reagendar();return}
+ if(pwa){fixa('height',H);const t=app.getBoundingClientRect().top;if(Math.abs(t)>.5)fixa('top',(parseFloat(app.style.top)||0)-t)}
+ else if(instalado()||!VV){fixa('height',null);fixa('top',null)}
+ else if(VV.scale<1.01){fixa('height',VV.height);fixa('top',VV.offsetTop||null)}}
+const conferir=e=>{if(!campo()&&(e.type==='focusout'||e.type==='resize'||e.type==='pageshow'))scrollTo(0,0);syncViewport();if(e.type!=='scroll')reagendar()};
+for(const n of['resize','orientationchange','pageshow','load'])addEventListener(n,conferir);
+for(const n of['visibilitychange','focusout'])document.addEventListener(n,conferir);
+if(VV){VV.addEventListener('resize',conferir);VV.addEventListener('scroll',conferir)}
+/* rede de segurança: o iOS às vezes muda a área sem avisar */
+setInterval(()=>{if(!document.hidden)syncViewport()},1500);
 syncViewport();
-for(const e of['DOMContentLoaded','load','resize','orientationchange','pageshow'])addEventListener(e,()=>{syncViewport();if(e!=='resize')setTimeout(syncViewport,350)});
 
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1900)};
 const avatar=c=>`<span class="av" style="background:${esc(c.avatar_color)}">${esc(c.avatar_initials)}${c.avatar_data_uri?`<img src="${esc(c.avatar_data_uri)}" alt="">`:''}</span>`;
@@ -452,7 +473,7 @@ const P={home:[{v:'feed',niche:'todos',i:0}],lib:[{v:'lib'}],liked:[{v:'liked'}]
 const topo=()=>P[tab][P[tab].length-1];
 let ultimo=ADS[0];
 function render(push){
- const d=topo();fecharTudo();soltaVel();if(PX)$('#ptr').style.opacity=0;
+ const d=topo();if(campo())document.activeElement.blur();fecharTudo();soltaVel();if(PX)$('#ptr').style.opacity=0;
  for(const v of ['feed','lib','liked','profile']){const e=$('#v'+v);e.hidden=v!==d.v;e.classList.remove('cima','vai');e.style.transform='';e.classList.toggle('push',!!push&&v===d.v)}
  $$('#bar button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  pintar(d);if(d.v==='feed'){F.paused=false;sync()}else pararTudo();
@@ -480,13 +501,11 @@ function abrirLista(ids,id,label){empurrar({v:'feed',list:ids.map(i=>AD.get(i)),
 function abrirPerfil(id){const s=P[tab],b=s[s.length-2];if(b&&b.v==='profile'&&b.id===id)return voltar();empurrar({v:'profile',id})}
 
 /* ---------- feed ---------- */
-const F={d:null,list:[],secs:[],i:-1,muted:true,paused:false,scrub:false,vel:1};
+const F={d:null,list:[],secs:[],i:-1,h:0,vem:null,muted:true,paused:false,scrub:false,vel:1};
 const HF={};HF.todos=P.home[0]; /* cada nicho lembra onde a pessoa parou */
 const tmp=document.createElement('div');
-tmp.innerHTML='<video playsinline webkit-playsinline muted loop preload="metadata" poster=""></video>'.repeat(3);
+tmp.innerHTML='<video playsinline webkit-playsinline muted loop preload="auto" poster=""></video>'.repeat(4);
 const pool=[...tmp.children];pool.forEach(v=>{v.muted=true;v.disableRemotePlayback=true;v.setAttribute('aria-hidden','true')});
-const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.intersectionRatio>=.6&&topo()===F.d)ativar(+e.target.dataset.i)},{root:feed,threshold:[.6]});
-
 const cel=(a,m,k)=>{const r=!k&&a.width?a.width/a.height:0;
  return `<div class="cell${r>.66?' fit':''}"${m.video_url?` data-v="${esc(m.video_url)}"`:''} data-img="${esc(m.image_url||'')}"><img class="poster" src="${esc(a.poster_data_uri)}" alt="">${m.image_url?`<img class="full" src="${esc(m.image_url)}" alt="" decoding="async" referrerpolicy="no-referrer">`:''}</div>`};
 function slide(a){const c=CRE.get(a.creator_id),fotos=a.media_type==='carousel'&&a.cards.length>1,l=S.like[a.ad_id],s=S.save[a.ad_id];
@@ -510,60 +529,93 @@ const texto=a=>{const h=(a.hook_headline||'').trim(),t=(a.copy_text||'').trim();
 function legenda(sec,aberta){const p=$('.cap',sec),a=sec._a;if(!p)return;sec.classList.toggle('open',!!aberta);
  if(aberta){const ob=(l,x)=>/observado/.test(x)?x:`${l}: ${x}`;
   p.innerHTML=`${esc(texto(a))}<div class="facts">Fanpage: ${esc(a.page_name)}<br>Contagem: ${esc(a.scale_basis)}<br>Países: ${a.countries[0]==='ALL'?'consulta mundial, sem lista de países':esc(paises(a))}<br>${esc(ob('Preço',a.price_label))}<br>${esc(ob('Checkout',a.checkout_label))}<br>Cloaker: ${esc(a.cloaker_badge)}. ${esc(a.cloaker_detail)}${a.catalog_badge?`<br>${esc(a.catalog_badge)}`:''}<br>As curtidas são da fanpage; a Meta não mostra por anúncio.</div><button class="more" data-act="mais" aria-expanded="true">menos</button>`;p.scrollTop=0;return}
- const t=Array.from(texto(a).replace(/\s+/g,' ')),m='<button class="more" data-act="mais" aria-expanded="false">mais</button>',cabe=()=>p.offsetHeight<=42;
- p.innerHTML=esc(t.join(''))+' '+m;if(cabe())return;
- let lo=0,hi=t.length;while(lo<hi){const k=(lo+hi+1)>>1;p.innerHTML=esc(t.slice(0,k).join('').trimEnd())+'… '+m;cabe()?lo=k:hi=k-1}
- p.innerHTML=esc(t.slice(0,lo).join('').trimEnd())+'… '+m}
+ /* o corte em 2 linhas é do CSS; 260 letras já passam disso em qualquer largura */
+ p.innerHTML=`<span class="leg">${esc(texto(a).slice(0,260).replace(/\s+/g,' '))}</span><button class="more" data-act="mais" aria-expanded="false">mais</button>`}
 
-function montar(sec){if(sec.firstChild)return;sec._k=0;sec.innerHTML=slide(sec._a);
+const montados=new Set;
+function montar(sec){if(!sec||sec.firstChild)return;montados.add(sec);sec._k=0;sec.innerHTML=slide(sec._a);
  $$('.full',sec).forEach(im=>{const c=im.parentNode,ok=()=>{if(im.naturalWidth){if(!c.dataset.v)c.classList.toggle('fit',im.naturalWidth/im.naturalHeight>.66);c.classList.add('ok')}};
   im.complete&&im.naturalWidth?ok():im.addEventListener('load',ok);
   im.addEventListener('error',()=>{im.remove();if(!c.dataset.v){c.classList.add('dead');recado(sec)}})});
  const ph=$('.photos',sec);if(ph)ph.addEventListener('scroll',()=>{const k=Math.round(ph.scrollLeft/ph.clientWidth);if(k===sec._k)return;sec._k=k;
   $$('.dots i',sec).forEach((d,j)=>d.classList.toggle('on',j===k));$('.count',sec).textContent=`${k+1}/${sec._a.cards.length}`;F.paused=false;recado(sec);sync()},{passive:true});
  legenda(sec)}
-function desmontar(sec){if(!sec.firstChild)return;pool.forEach(v=>{if(v._c&&sec.contains(v._c))soltar(v)});sec.innerHTML='';sec.classList.remove('on','paused','wait','open','clean','zoom','vel2')}
-function montarFeed(d){pool.forEach(soltar);io.disconnect();F.d=d;F.i=-1;F.paused=false;
+function desmontar(sec){if(!sec.firstChild)return;pool.forEach(v=>{if(v._c&&sec.contains(v._c))soltar(v)});sec.innerHTML='';montados.delete(sec);sec.classList.remove('on','paused','wait','open','clean','zoom','vel2')}
+function montarFeed(d){pool.forEach(soltar);montados.clear();clearTimeout(fimT);clearTimeout(arrT);F.vem=null;F.d=d;F.i=-1;F.paused=false;
  if(d.niche)d.list=misturar(doNicho(d.niche));F.list=d.list;
  const home=!!d.niche;$('#tabs').hidden=!home;$('#ctx').hidden=home;$('#ctx').textContent=d.label||'';$('#back').hidden=home;
  $$('#tabs button').forEach(b=>{const on=b.dataset.niche===d.niche;b.setAttribute('aria-selected',on);if(on)centrar(b)});
  feed.innerHTML=F.list.map((a,i)=>`<section class="slide" data-i="${i}" data-ad="${esc(a.ad_id)}" data-niche="${esc(a.niche)}" aria-label="${esc(a.page_name)}"></section>`).join('');
- F.secs=[...feed.children];F.secs.forEach((s,i)=>s._a=F.list[i]);ativar(d.i);alinhar();F.secs.forEach(s=>io.observe(s))}
+ F.secs=[...feed.children];F.secs.forEach((s,i)=>s._a=F.list[i]);ativar(d.i);alinhar()}
 const centrar=b=>{const p=b.parentNode;p.scrollTo({left:b.offsetLeft-p.offsetLeft-(p.clientWidth-b.offsetWidth)/2,behavior:'smooth'})};
-const alinhar=()=>{feed.scrollTop=F.d.i*feed.clientHeight};
-function ativar(i){if(i===F.i||!F.secs[i])return;F.i=F.d.i=i;F.paused=false;ultimo=F.list[i];
- F.secs.forEach((s,k)=>{if(k<i-1||k>i+2)desmontar(s);else montar(s);s.classList.toggle('on',k===i);if(k!==i){s.classList.remove('paused','wait','clean','zoom','vel2');if(s.classList.contains('open'))legenda(s)}});
- recado(F.secs[i]);sync()}
+const alinhar=()=>{const h=feed.getBoundingClientRect().height;if(h)F.h=h;feed.scrollTop=F.d.i*F.h};
+/* transito: a troca aconteceu com a página ainda andando; só vira a chave. O trabalho pesado fica para depois do encaixe */
+function ativar(i,transito){if(i===F.i||!F.secs[i])return;const s=F.secs[i],velho=F.secs[F.i],va=atual();F.i=F.d.i=i;F.paused=false;ultimo=F.list[i];
+ if(velho)velho.classList.remove('on','paused','wait');montar(s);s.classList.add('on');recado(s);
+ if(!transito)return arrumar();
+ if(va)va.muted=true;const v=puxarVideo(i);if(v)tocar(v);som()}
+/* janela de anúncios montados: 1 atrás, 2 à frente */
+function arrumar(){const i=F.i;for(const s of[...montados]){const k=+s.dataset.i;if(k<i-1||k>i+2){desmontar(s);continue}
+  if(k!==i){s.classList.remove('on','paused','wait','clean','zoom','vel2');if(s.classList.contains('open'))legenda(s)}}
+ for(const k of[i,i+1,i-1,i+2])montar(F.secs[k]);sync();for(const v of pool)if(v._c&&v.readyState<2)primar(v)}
 
-/* só 3 elementos de vídeo existem; o iPhone limita quantos decodifica ao mesmo tempo */
+/* ---------- o próximo vídeo já entra rodando ---------- */
+let fimT=0,arrT=0,dedo=false,ultY=-1;
+const noFeed=()=>!!F.d&&topo()===F.d&&!T&&!PG&&!document.hidden;
+/* dir 1: puxando para o próximo; -1: para o anterior */
+function espiar(dir){if(!noFeed()||F.scrub)return;const v=puxarVideo(F.i+dir);if(!v)return;F.vem=v;if(v.paused){v.muted=true;const p=v.play();p&&p.catch(()=>{})}}
+/* vídeo do anúncio i; se o deslize foi mais rápido que a montagem, monta agora e usa o elemento mais distante */
+function puxarVideo(i){const s=F.secs[i];if(!s)return null;montar(s);const c=celula(i);if(!c||!c.dataset.v||c.classList.contains('dead'))return null;
+ if(!c._vid){const longe=v=>v._c?Math.abs(+secDe(v).dataset.i-F.i):99;ligar(pool.filter(v=>v!==atual()).sort((a,b)=>longe(b)-longe(a))[0],c)}return c._vid}
+const assentar=ms=>{clearTimeout(fimT);fimT=setTimeout(assenta,ms)};
+function assenta(){if(F.d&&topo()===F.d&&(T||PG||PX))return assentar(300);if(!noFeed()||dedo)return;const y=feed.scrollTop;
+ if(Math.abs(y-F.i*F.h)>4&&y!==ultY){ultY=y;return assentar(130)} /* ainda andando */
+ ultY=-1;F.vem=null;const c=atual();for(const v of pool)if(v!==c)repousar(v);
+ if(c&&c.paused&&!F.paused&&!F.scrub)tocar(c);
+ clearTimeout(arrT);arrT=setTimeout(()=>{if(noFeed()&&!dedo)arrumar()},140)}
+feed.addEventListener('scroll',()=>{if(!noFeed()||!F.h)return;
+ if(Math.abs(feed.clientHeight-F.h)>1)return alinhar(); /* a tela mudou de tamanho: mesma página, não outra */
+ const y=feed.scrollTop,n=Math.round(y/F.h);if(n!==F.i)ativar(n,true);
+ const d=y-F.i*F.h;if(Math.abs(d)>=8){clearTimeout(arrT);espiar(d>0?1:-1)}assentar(130)},{passive:true});
+feed.addEventListener('scrollend',()=>assentar(0));
+for(const[n,q]of[['touchstart',true],['touchend',false],['touchcancel',false]])app.addEventListener(n,e=>{dedo=q||e.touches.length>0;if(!dedo)assentar(130)},{passive:true,capture:true});
+new ResizeObserver(([e])=>{const h=e.contentRect.height;if(!h||Math.abs(h-F.h)<.5||!F.d||topo()!==F.d||app.classList.contains('kbd'))return;alinhar()}).observe(feed);
+
+/* só 4 elementos de vídeo existem; o iPhone limita quantos decodifica ao mesmo tempo */
 const celula=i=>{const s=F.secs[i];return s&&s.firstChild?$$('.cell',s)[s._k||0]||null:null};
 const atual=()=>{const c=celula(F.i);return c&&c._vid||null};
 function soltar(v){if(!v._c)return;v._c._vid=null;v._c=null;v.removeAttribute('src');v.load();v.remove()}
-function ligar(v,c){soltar(v);v._c=c;c._vid=v;v.preload='metadata';v.poster=c.dataset.img||$('.poster',c).src;v.muted=F.muted;v.src=c.dataset.v;v.defaultPlaybackRate=v.playbackRate=F.vel;c.append(v)}
+function ligar(v,c){soltar(v);v._pr=0;v._c=c;c._vid=v;v.preload='auto';v.poster=c.dataset.img||$('.poster',c).src;v.muted=true;v.src=c.dataset.v;v.defaultPlaybackRate=v.playbackRate=F.vel;c.append(v)}
 function sync(){if(!F.d)return;const visivel=topo()===F.d&&!document.hidden,cur=celula(F.i);
- const q=[cur,celula(F.i+1),celula(F.i-1)].filter(c=>c&&c.dataset.v&&!c.classList.contains('dead'));
+ const q=[cur,celula(F.i+1),celula(F.i-1),celula(F.i+2)].filter(c=>c&&c.dataset.v&&!c.classList.contains('dead'));
  const livres=pool.filter(v=>!q.includes(v._c));for(const c of q)if(!c._vid)ligar(livres.shift(),c);livres.forEach(soltar);
- for(const v of pool)if(v._c&&v._c!==cur){if(!v.paused)v.pause();if(v.currentTime>.05)v.currentTime=0}
+ for(const v of pool)if(v._c&&v._c!==cur&&v!==F.vem)repousar(v);
  const sec=F.secs[F.i];if(sec){sec.classList.toggle('paused',F.paused&&!!(cur&&cur._vid))}
  const v=cur&&cur._vid;if(v){if(visivel&&!F.paused&&!F.scrub)tocar(v);else if(!v.paused)v.pause()}som()}
-function tocar(v){v.preload='auto';v.muted=F.muted;const p=v.play();if(p)p.catch(e=>{if(e.name!=='NotAllowedError'||v!==atual())return;
+/* fora da tela: mudo, parado e de volta ao começo */
+function repousar(v){if(!v._c)return;v.muted=true;if(!v.paused&&v._pr!==1)v.pause();if(v.currentTime>.3)v.currentTime=0}
+/* toca mudo por um instante para o iPhone decodificar o primeiro quadro; assim o play do arrasto sai na hora */
+function primar(v){if(v._pr||!v._c||v===atual()||!v.paused||!noFeed())return;v._pr=1;v.muted=true;const c=v._c,p=v.play();if(!p)return;
+ p.then(()=>{if(v._c!==c)return;v._pr=2;if(v!==atual()&&v!==F.vem)v.pause()},()=>{if(v._c===c)v._pr=0})}
+function tocar(v){v.muted=F.muted;const p=v.play();if(p)p.catch(e=>{if(e.name!=='NotAllowedError'||v!==atual())return;
  if(!v.muted){F.muted=true;pool.forEach(x=>x.muted=true);som();const r=v.play();r&&r.catch(()=>pausado())}else pausado()})}
 const pausado=()=>{F.paused=true;F.secs[F.i]&&F.secs[F.i].classList.add('paused')};
-const pararTudo=()=>pool.forEach(v=>{if(!v.paused)v.pause()});
+const pararTudo=()=>{F.vem=null;pool.forEach(v=>{if(!v.paused)v.pause()})};
 const secDe=v=>v._c&&v._c.closest('.slide');
 pool.forEach(v=>{
+ v.addEventListener('loadeddata',()=>{if(v.readyState>=2)primar(v)});
  v.addEventListener('playing',()=>{const s=secDe(v);if(s){v._c.classList.add('ok');s.classList.remove('wait')}});
  v.addEventListener('waiting',()=>{const s=secDe(v);if(s&&v===atual())s.classList.add('wait')});
  v.addEventListener('loadedmetadata',()=>{if(v._c&&v.videoWidth)v._c.classList.toggle('fit',v.videoWidth/v.videoHeight>.66)});
  v.addEventListener('error',()=>{if(!v._c||!v.getAttribute('src'))return;const c=v._c,s=secDe(v);soltar(v);c.classList.add('dead');s.classList.remove('wait','paused');recado(s)})});
 function recado(sec){const n=$('.note',sec);if(!n)return;const c=$$('.cell',sec)[sec._k||0],d=c.classList.contains('dead');n.hidden=!d;if(d)n.firstChild.textContent=(c.dataset.v?'Vídeo':'Imagem')+' indisponível. Mostrando a capa.'}
-let pt;function som(){const tem=!!atual(),m=$('#mute');m.innerHTML=F.muted?I.mute:I.sound;m.setAttribute('aria-label',F.muted?'Ativar som':'Desativar som');$('#pill').hidden=!F.muted||!tem||F.semPill;if(F.muted&&tem&&!pt)pt=setTimeout(()=>{F.semPill=true;$('#pill').hidden=true},9000)}
+let pt,somK;function som(){const tem=!!atual(),m=$('#mute');if(somK!==F.muted){somK=F.muted;m.innerHTML=F.muted?I.mute:I.sound;m.setAttribute('aria-label',F.muted?'Ativar som':'Desativar som')}$('#pill').hidden=!F.muted||!tem||F.semPill;if(F.muted&&tem&&!pt)pt=setTimeout(()=>{F.semPill=true;$('#pill').hidden=true},9000)}
 function alternarSom(){F.muted=!F.muted;if(F.muted)delete S.pref.som;else S.pref.som=1;gravar();F.semPill=F.semPill||!F.muted;const c=atual();
- pool.forEach(v=>{v.muted=F.muted;if(!F.muted&&v._c&&v!==c)v.load()}); /* load() dentro do toque libera o som dos próximos no iOS */
+ pool.forEach(v=>{if(v===c){v.muted=F.muted;return}v.muted=true;if(!F.muted){v._pr=0;v.load()}}); /* load() dentro do toque libera o som dos próximos no iOS */
  if(c&&!F.paused)tocar(c);som();toast(F.muted?'Som desativado':'Som ativado')}
 const mmss=t=>{t=Math.max(0,Math.floor(t||0));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 (function passo(){const v=atual(),s=F.secs[F.i];if(v&&s&&v.duration&&!F.scrub&&!v.paused)barra(s,v.currentTime/v.duration);requestAnimationFrame(passo)})();
-function barra(s,f){const b=$('.scrub',s);if(!b)return;b.firstChild.style.transform=`scaleX(${f})`;b.lastChild.style.left=`calc((100% - 9px)*${f})`}
+function barra(s,f){const b=$('.scrub',s);if(!b)return;b.firstChild.style.transform=`scaleX(${f})`;if(F.scrub)b.lastChild.style.left=`calc((100% - 9px)*${f})`}
 function irPara(s,f){const v=atual();if(!v||!v.duration)return;f=Math.min(1,Math.max(0,f));v.currentTime=Math.min(v.duration-.05,f*v.duration);barra(s,f);$('.scrub',s).setAttribute('aria-valuenow',Math.round(f*100));$('.time',s).innerHTML=`<b>${mmss(f*v.duration)}</b> / ${mmss(v.duration)}`}
 feed.addEventListener('pointerdown',e=>{const b=e.target.closest('.scrub');if(!b||!atual())return;const s=b.closest('.slide'),r=b.getBoundingClientRect();
  F.scrub=true;s.classList.add('scrubbing');try{b.setPointerCapture(e.pointerId)}catch(_){}atual().pause();const mv=x=>irPara(s,(x.clientX-r.left)/r.width);mv(e);
@@ -675,7 +727,8 @@ app.addEventListener('touchstart',e=>{clearTimeout(G.h);
 app.addEventListener('touchmove',e=>{if(G.m==='pinca'){if(e.cancelable)e.preventDefault();if(e.touches.length>1)pincaVai(e);return}
  if(!G.el||e.touches.length>1||G.m==='nativo'||G.m==='fora')return;
  const t=e.touches[0],dx=t.clientX-G.x,dy=t.clientY-G.y;if(Math.hypot(dx,dy)>12)clearTimeout(G.h);
- if(!G.m){if(vivo(decide(dx,dy,2))&&e.cancelable)e.preventDefault();const m=decide(dx,dy,10);if(!m)return;clearTimeout(G.h);G.m=m;if(!vivo(m))return;comeca(m)}
+ if(!G.m){if(vivo(decide(dx,dy,2))&&e.cancelable)e.preventDefault();const ay=Math.abs(dy),reto=ay>=6&&ay>Math.abs(dx),m=decide(dx,dy,10)||(reto&&decide(dx,dy,6)==='nativo'?'nativo':null);if(!m)return;clearTimeout(G.h);G.m=m;
+  if(!vivo(m)){if(m==='nativo'&&reto&&!aberta&&G.el.closest('.slide')&&!G.el.closest('.open .cap'))espiar(dy<0?1:-1);return}comeca(m)}
  if(e.cancelable)e.preventDefault();if(G.m==='2x'||G.m==='menu')return;
  G.am.push([e.timeStamp,t.clientX,t.clientY]);segue(G.m,dx,dy)},{passive:false});
 function fimToque(e,cancelado){clearTimeout(G.h);if(G.m==='pinca'){if(e.touches.length<2){pincaFim();G.m='fora'}return}
@@ -710,7 +763,7 @@ let aberta=null,foco=null;
 function abrirSheet(id){fecharTudo();foco=document.activeElement;aberta=$(id);aberta.style.removeProperty('--dy');aberta.classList.add('on');$('#dim').classList.add('on');$('#dim').classList.toggle('claro',id==='#sc');
  if(id==='#sc'){const H=app.clientHeight,sat=parseFloat(getComputedStyle($('#top')).paddingTop)||0;app.style.setProperty('--ms',Math.max(.2,(H*.32-sat-6)/feed.clientHeight));app.classList.add('commenting')}
  aberta.focus({preventScroll:true})}
-function fecharTudo(){if(!aberta)return;$('#dim').style.opacity='';if(aberta.contains(document.activeElement))document.activeElement.blur();aberta.classList.remove('on');aberta=null;$('#dim').classList.remove('on');app.classList.remove('commenting');if(foco&&foco.isConnected&&foco!==document.body)foco.focus({preventScroll:true})}
+function fecharTudo(){if(!aberta)return;$('#dim').style.opacity='';if(aberta.contains(document.activeElement))document.activeElement.blur();aberta.classList.remove('on');aberta=null;$('#dim').classList.remove('on');app.classList.remove('commenting');if(foco&&foco.isConnected&&foco!==document.body&&foco.tagName!=='INPUT')foco.focus({preventScroll:true})}
 $$('.sheet header').forEach(h=>{const s=h.parentNode;let y=0,dy=0,on=false;
  h.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.target.closest('button'))return;on=true;y=e.clientY;dy=0;s.classList.add('drag');try{h.setPointerCapture(e.pointerId)}catch(_){}});
  h.addEventListener('pointermove',e=>{if(on){dy=Math.max(0,e.clientY-y);s.style.setProperty('--dy',dy+'px')}});
@@ -728,7 +781,7 @@ function comentar(t){t=t.trim();if(!t||!cad)return;(S.com[cad.ad_id]=S.com[cad.a
 const enviar=()=>{const i=$('#ctext');comentar(i.value);i.value='';$('.send').disabled=true};
 $('#ctext').addEventListener('input',e=>$('.send').disabled=!e.target.value.trim());
 $('#ctext').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();enviar()}});
-if(window.visualViewport){const vv=visualViewport,kb=()=>{const k=Math.max(0,app.clientHeight-vv.height-vv.offsetTop),on=k>80;app.style.setProperty('--kb',(on?k:0)+'px');app.style.setProperty('--vh',vv.height+'px');app.classList.toggle('kbd',on)};vv.addEventListener('resize',kb);vv.addEventListener('scroll',kb)}
+if(VV){const kb=()=>{const k=Math.max(0,app.clientHeight-VV.height-VV.offsetTop),on=k>80&&campo();app.style.setProperty('--kb',(on?k:0)+'px');on?app.style.setProperty('--vh',VV.height+'px'):app.style.removeProperty('--vh');app.classList.toggle('kbd',on)};VV.addEventListener('resize',kb);VV.addEventListener('scroll',kb);document.addEventListener('focusout',()=>setTimeout(kb))}
 
 /* nichos, perfis e abrir */
 function nichos(){const at=P.home[0].niche;$('#nlist').innerHTML=NI.map(([n])=>{const l=ranking(n);return `<li><button class="nx" data-act="nicho" data-niche="${n}"><i class="pp">${misturar(l).slice(0,3).map(a=>`<img src="${esc(a.poster_data_uri)}" alt="">`).join('')}</i><span><b>${esc(NOME[n])}</b><small>${l.length} anúncios · até ${nf(l[0].scale_ads)} ativos</small></span>${n===at?I.check:''}</button></li>`}).join('');abrirSheet('#sn')}
@@ -808,7 +861,6 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act],a,.scrub,i
 document.addEventListener('keydown',e=>{if(e.key==='Escape')aberta?fecharTudo():voltar()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){soltaVel();pararTudo()}else if(topo()===F.d)sync()});
 addEventListener('pagehide',pararTudo);
-addEventListener('resize',()=>{if(topo()===F.d&&!app.classList.contains('kbd'))alinhar()});
 
 /* ---------- início ---------- */
 $('#back').innerHTML=I.back;$('#search').innerHTML=I.search;$('#pill').innerHTML=I.mute.replace('<svg','<svg width="20" height="20"')+'Ativar som';$('#lupa').innerHTML=$('#lupa2').innerHTML=I.search;
@@ -819,53 +871,23 @@ $('#chips').innerHTML=RAPIDOS.map(t=>`<button class="chip" data-act="chip">${t}<
 const par=(o,f)=>`<span class="o">${o}</span><span class="f">${f}</span>`;
 $('#bar').innerHTML=[['home','Início',par(I.homeO,I.homeF)],['lib','Biblioteca',par(I.libO,I.libF)],['mais','',''],['liked','Curtidos',par(I.hearto,I.heart)],['profile','Perfil Meta',par(I.userO,I.userF)]].map(([t,l,i])=>t==='mais'?'<button data-act="aba" data-tab="mais" aria-label="Escolher nicho"><span class="mais"><i></i></span></button>':`<button data-act="aba" data-tab="${t}">${i}${l}</button>`).join('');
 render();
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>F.secs.forEach(s=>s.firstChild&&!s.classList.contains('open')&&legenda(s)));
 })();
 </script>
 <script id="spytok-pwa">
 (()=>{'use strict';
-const B='/spytok-pwa/',V=1,N=345,BUILD_UTC='2026-12-24T15:57:51Z',alone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const B='/spytok-pwa/',N=345,BUILD_UTC='2026-12-24T18:55:41Z';
 if('serviceWorker'in navigator)navigator.serviceWorker.register(B+'sw.js',{scope:B,updateViaCache:'none'}).catch(()=>{});
-const mem={};const ler=k=>{try{return localStorage.getItem(k)}catch(e){return mem[k]}},guardar=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}};
 const h=document.createElement('div');h.id='spytok-pill';h.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:none';
 const r=h.attachShadow({mode:'open'});
 r.innerHTML=`<style>
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;font-family:"TikTok Sans",-apple-system,system-ui,sans-serif}
-button,a{border:0;background:none;color:inherit;font-size:14px;font-weight:700;text-decoration:none;touch-action:manipulation;cursor:pointer;display:grid;place-items:center;white-space:nowrap}
+.t{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 56px);display:grid;place-items:center;height:44px;margin:0;padding:0 18px;border:0;border-radius:22px;background:#FE2C55;color:#fff;font:700 14px "TikTok Sans",-apple-system,system-ui,sans-serif;white-space:nowrap;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;pointer-events:auto;box-shadow:0 4px 18px rgba(0,0,0,.45)}
 [hidden]{display:none!important}:focus-visible{outline:2px solid #25F4EE;outline-offset:-2px}
-.p{position:absolute;left:0;top:calc(env(safe-area-inset-top,0px) + 96px);display:flex;align-items:center;height:44px;color:#fff;pointer-events:auto}
-.k{width:34px;height:44px;justify-items:start}.k b{display:grid;place-items:center;width:26px;height:34px;border-radius:0 9px 9px 0;background:rgba(0,0,0,.55);font-size:12px;border:solid rgba(255,255,255,.22);border-width:1px 1px 1px 0}
-.o{display:none;align-items:center;height:44px;padding:0 4px;border-radius:0 12px 12px 0;background:rgba(18,18,18,.96);border:solid rgba(255,255,255,.16);border-width:1px 1px 1px 0}
-.open .o{display:flex}.open .k{display:none}
-.o a,.o button{min-width:40px;height:42px;padding:0 8px;color:rgba(255,255,255,.65)}.o a[aria-current]{color:#fff;box-shadow:inset 0 -2px #FE2C55}
-.o span{padding:0 8px;font-size:12px;font-weight:600;color:rgba(255,255,255,.8);white-space:nowrap}.o span i{color:#25F4EE;font-style:normal}
-.o .i{color:#FE2C55}
-.t{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 56px);height:44px;padding:0 18px;border-radius:22px;background:#FE2C55;color:#fff;pointer-events:auto;box-shadow:0 4px 18px rgba(0,0,0,.45)}
-.d{position:absolute;inset:0;background:rgba(0,0,0,.6);pointer-events:auto;display:flex;align-items:flex-end;justify-content:center}
-.g{width:100%;max-width:480px;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));border-radius:14px 14px 0 0;background:#121212;color:#fff;font-size:16px;line-height:1.4}
-.g h2{font-size:18px;margin-bottom:14px}.g ol{padding-left:22px}.g li{margin-bottom:10px}.g svg{width:20px;height:20px;vertical-align:-4px}
-.g p{font-size:14px;color:rgba(255,255,255,.7);margin:4px 0 16px}.g button{width:100%;height:48px;border-radius:8px;background:#FE2C55;color:#fff;font-size:16px}
-</style><div class="p"><button class="k" aria-label="Trocar versão do app" aria-expanded="false"><b>V${V}</b></button>
-<div class="o" role="group" aria-label="Versão do app">${[1,2,3].map(n=>`<a href="${B}v${n}/"${n===V?' aria-current="page"':''}>V${n}</a>`).join('')}<span><i>•</i> ${N} ads</span><button class="i"${alone?' hidden':''} aria-label="Instalar na Tela de Início">+PWA</button><button class="x" aria-label="Recolher">‹</button></div></div>
-<button class="t" role="status" hidden></button>
-<div class="d" hidden><div class="g" role="dialog" aria-modal="true" aria-label="Instalar o SpyTok"><h2>Instalar no iPhone</h2><ol><li>No Safari, toque em Compartilhar <svg viewBox="0 0 24 24" fill="none" stroke="#25F4EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg></li><li>Escolha “Adicionar à Tela de Início”</li><li>Abra pelo ícone SpyTok</li></ol><p>Se o Compartilhar não aparecer, toque antes em •••. Se o link abriu dentro do WhatsApp, abra no Safari primeiro.</p><button>Entendi</button></div></div>`;
-const q=s=>r.querySelector(s),p=q('.p'),t=q('.t'),d=q('.d');
-let fecha;const abrir=(on,auto)=>{clearTimeout(fecha);p.classList.toggle('open',on);q('.k').setAttribute('aria-expanded',on);if(on)fecha=setTimeout(()=>abrir(false),auto||8000)};
-q('.k').onclick=()=>abrir(true);q('.x').onclick=()=>abrir(false);
-q('.i').onclick=()=>{abrir(false);d.hidden=false;q('.g button').focus()};
-q('.g button').onclick=()=>{d.hidden=true};d.onclick=e=>{if(e.target===d)d.hidden=true};
+</style><button class="t" role="status" hidden></button>`;
+const t=r.querySelector('.t');
 /* o endereço novo fura a cópia velha da CDN; a página do SW já é sempre rede primeiro */
 t.onclick=async()=>{t.disabled=true;t.textContent='Atualizando…';try{const g=await navigator.serviceWorker.getRegistration(B);if(g)await Promise.race([g.update(),new Promise(k=>setTimeout(k,1500))])}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
 for(const e of ['click','pointerdown','pointerup','touchstart','touchend','keydown'])h.addEventListener(e,x=>x.stopPropagation(),{passive:true});
 document.body.append(h);
-/* a aba só existe no feed limpo: some nas outras telas, durante o arrasto entre elas e com gaveta aberta; o aviso .t não depende disso */
-const telas=[...document.querySelectorAll('.view,.screen')],gavetas=[...document.querySelectorAll('.sheet')],inicio=()=>document.querySelector('nav :is([data-tab=home],[data-tab=feed],[data-nav=feed])');
-const noFeed=()=>{const b=inicio(),v=telas.filter(e=>!e.hidden&&getComputedStyle(e).visibility!=='hidden');return!!b&&b.getAttribute('aria-current')==='page'&&v.length===1&&v[0]===telas[0]&&!gavetas.some(e=>e.matches('.on,.open'))};
-const ajusta=()=>{const some=!noFeed();if(some===p.hidden)return;p.hidden=some;if(some)abrir(false)};
-const olho=new MutationObserver(ajusta);for(const e of [...telas,...gavetas])olho.observe(e,{attributes:true,attributeFilter:['class','hidden']});
-for(const e of document.querySelectorAll('nav'))olho.observe(e,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-current']});
-for(const e of ['click','touchend','transitionend','pageshow'])addEventListener(e,()=>setTimeout(ajusta),{capture:true,passive:true});
-ajusta();if(!alone&&!p.hidden&&!ler('spytok-visto')){guardar('spytok-visto','1');abrir(true,12000)}
 /* devolve 'novo', 'igual' ou null (sem resposta); as telas usam no puxar para atualizar */
 async function ver(){if(document.hidden)return null;try{const a=await fetch(B+'ads-meta.json?t='+Date.now(),{cache:'no-store'});if(!a.ok)return null;const m=await a.json();if(t.disabled)return'novo';
  if(m.count>N)t.textContent='🔥 +'+(m.count-N)+' novos ads · Atualizar';else if(m.build_utc&&m.build_utc!==BUILD_UTC)t.textContent='✨ Nova versão pronta · Atualizar';else{t.hidden=true;return'igual'}
