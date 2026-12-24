@@ -824,7 +824,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>F.secs.for
 </script>
 <script id="spytok-pwa">
 (()=>{'use strict';
-const B='/spytok-pwa/',V=1,N=345,BUILD_UTC='2026-12-24T15:41:46Z',alone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const B='/spytok-pwa/',V=1,N=345,BUILD_UTC='2026-12-24T15:57:51Z',alone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 if('serviceWorker'in navigator)navigator.serviceWorker.register(B+'sw.js',{scope:B,updateViaCache:'none'}).catch(()=>{});
 const mem={};const ler=k=>{try{return localStorage.getItem(k)}catch(e){return mem[k]}},guardar=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}};
 const h=document.createElement('div');h.id='spytok-pill';h.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:none';
@@ -858,7 +858,14 @@ q('.g button').onclick=()=>{d.hidden=true};d.onclick=e=>{if(e.target===d)d.hidde
 t.onclick=async()=>{t.disabled=true;t.textContent='Atualizando…';try{const g=await navigator.serviceWorker.getRegistration(B);if(g)await Promise.race([g.update(),new Promise(k=>setTimeout(k,1500))])}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
 for(const e of ['click','pointerdown','pointerup','touchstart','touchend','keydown'])h.addEventListener(e,x=>x.stopPropagation(),{passive:true});
 document.body.append(h);
-if(!alone&&!ler('spytok-visto')){guardar('spytok-visto','1');abrir(true,12000)}
+/* a aba só existe no feed limpo: some nas outras telas, durante o arrasto entre elas e com gaveta aberta; o aviso .t não depende disso */
+const telas=[...document.querySelectorAll('.view,.screen')],gavetas=[...document.querySelectorAll('.sheet')],inicio=()=>document.querySelector('nav :is([data-tab=home],[data-tab=feed],[data-nav=feed])');
+const noFeed=()=>{const b=inicio(),v=telas.filter(e=>!e.hidden&&getComputedStyle(e).visibility!=='hidden');return!!b&&b.getAttribute('aria-current')==='page'&&v.length===1&&v[0]===telas[0]&&!gavetas.some(e=>e.matches('.on,.open'))};
+const ajusta=()=>{const some=!noFeed();if(some===p.hidden)return;p.hidden=some;if(some)abrir(false)};
+const olho=new MutationObserver(ajusta);for(const e of [...telas,...gavetas])olho.observe(e,{attributes:true,attributeFilter:['class','hidden']});
+for(const e of document.querySelectorAll('nav'))olho.observe(e,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-current']});
+for(const e of ['click','touchend','transitionend','pageshow'])addEventListener(e,()=>setTimeout(ajusta),{capture:true,passive:true});
+ajusta();if(!alone&&!p.hidden&&!ler('spytok-visto')){guardar('spytok-visto','1');abrir(true,12000)}
 /* devolve 'novo', 'igual' ou null (sem resposta); as telas usam no puxar para atualizar */
 async function ver(){if(document.hidden)return null;try{const a=await fetch(B+'ads-meta.json?t='+Date.now(),{cache:'no-store'});if(!a.ok)return null;const m=await a.json();if(t.disabled)return'novo';
  if(m.count>N)t.textContent='🔥 +'+(m.count-N)+' novos ads · Atualizar';else if(m.build_utc&&m.build_utc!==BUILD_UTC)t.textContent='✨ Nova versão pronta · Atualizar';else{t.hidden=true;return'igual'}
